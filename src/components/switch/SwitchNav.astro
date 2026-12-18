@@ -1,4 +1,6 @@
 ---
+import ThemeSelector from "./ThemeSelector.astro";
+
 interface Props {
   current?: "home" | "projects" | "blog" | "resources" | "about" | "contact";
 }
@@ -33,6 +35,8 @@ const navItems = [
         })
       }
     </nav>
+
+    <ThemeSelector />
 
     <a
       class="Button Button--switch"
