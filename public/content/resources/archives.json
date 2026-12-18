@@ -1,0 +1,21 @@
+{
+  "label": "Archives",
+  "order": 5,
+  "links": [
+    {
+      "label": "Internet Archive",
+      "href": "https://archive.org/",
+      "note": "Books, media and software history"
+    },
+    {
+      "label": "Wayback Machine",
+      "href": "https://web.archive.org/",
+      "note": "Snapshots of the web"
+    },
+    {
+      "label": "Project Gutenberg",
+      "href": "https://www.gutenberg.org/",
+      "note": "Public-domain books"
+    }
+  ]
+}

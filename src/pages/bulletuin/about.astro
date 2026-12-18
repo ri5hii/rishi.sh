@@ -1,6 +1,92 @@
 ---
-// Bulletuin about route.
+// Bulletuin about route: full shared about record rendered as weighted cards.
+import Card from "../../components/bulletuin/Card.astro";
 import BulletuinLayout from "../../layouts/BulletuinLayout.astro";
+import { getAbout } from "../../lib/content/aboutRecords";
+import {
+  decideColumnSplit,
+  decideSpan,
+  estimateWeight,
+  getMedian,
+  hasWideBlock,
+  splitTopLevelBlocks,
+} from "../../lib/content/cardMetrics";
+
+// A trailing <footer> in a section is routed to the card's footer slot.
+const trailingFooter = /<footer[^>]*>([\s\S]*?)<\/footer>\s*$/;
+
+const about = await getAbout();
+const sections = (about?.sections ?? []).map((section) => {
+  const footer = section.html.match(trailingFooter);
+  const html = footer
+    ? section.html.slice(0, footer.index ?? 0)
+    : section.html;
+  const blocks = splitTopLevelBlocks(html);
+  return {
+    ...section,
+    html,
+    footerHtml: footer?.[1].trim() ?? null,
+    blocks,
+    weight: blocks.reduce((sum, block) => sum + estimateWeight(block), 0),
+  };
+});
+const medianWeight = getMedian(sections.map((section) => section.weight));
 ---
 
-<BulletuinLayout current="about" route="about" layout="grid" />
+<BulletuinLayout current="about" route="about" layout="grid">
+  {
+    about ? (
+      <Fragment>
+        <Card title={about.headline} span columns>
+          <p>{about.summary}</p>
+          <dl slot="aside" class="IntroMeta">
+            {about.meta.map((row) => (
+              <div class="IntroMetaRow">
+                <dt>{row.label}</dt>
+                <dd>{row.value}</dd>
+              </div>
+            ))}
+            <div class="IntroMetaRow">
+              <dt>links</dt>
+              <dd>
+                {about.links.map((link, index) => (
+                  <span>
+                    {index > 0 ? " · " : ""}
+                    <a href={link.href}>{link.label}</a>
+                  </span>
+                ))}
+              </dd>
+            </div>
+          </dl>
+        </Card>
+        {sections.map((section) => {
+          const span = decideSpan(
+            section.weight,
+            medianWeight,
+            hasWideBlock(section.html),
+          );
+          const split = decideColumnSplit(
+            section.blocks.map(estimateWeight),
+            span,
+          );
+          const body =
+            split === null ? section.html : section.blocks.slice(0, split).join("");
+
+          return (
+            <Card title={section.title} span={span} columns={split !== null}>
+              <Fragment set:html={body} />
+              {section.footerHtml && (
+                <div slot="footer" set:html={section.footerHtml} />
+              )}
+              {split !== null && (
+                <div slot="aside" set:html={section.blocks.slice(split).join("")} />
+              )}
+            </Card>
+          );
+        })}
+      </Fragment>
+    ) : (
+      <p class="ProjectEmpty">No about content yet.</p>
+    )
+  }
+</BulletuinLayout>
