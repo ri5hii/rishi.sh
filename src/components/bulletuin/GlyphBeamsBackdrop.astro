@@ -1,0 +1,32 @@
+---
+// Decorative glyph-beam canvas behind the Bulletuin shell content.
+---
+
+<canvas class="GlyphBeams" aria-hidden="true" data-glyph-beams></canvas>
+
+<script>
+  import { mountGlyphBeams } from "../../lib/bulletuin/glyphBeams";
+
+  const canvas =
+    document.querySelector<HTMLCanvasElement>("[data-glyph-beams]");
+
+  if (canvas) {
+    const app = canvas.closest(".BulletuinApp");
+    const readColor = () =>
+      app
+        ? getComputedStyle(app).getPropertyValue("--main-color").trim()
+        : "";
+
+    const initial = readColor();
+    const beams = mountGlyphBeams(canvas, initial ? { color: initial } : {});
+
+    // Repaint with the new palette whenever the theme attribute changes.
+    new MutationObserver(() => {
+      const color = readColor();
+      if (color) beams.setColor(color);
+    }).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-switch-theme"],
+    });
+  }
+</script>
