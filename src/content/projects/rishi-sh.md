@@ -54,7 +54,7 @@ intro: |
 
 ## Content Architecture
 - GitHub API integration for live repo data
-- Local markdown project collections under public/content
+- Local markdown project collections under src/content
 - Local blog posts with structured rendering
 - About page as standalone HTML fragment
 - HTML sanitization before DOM injection

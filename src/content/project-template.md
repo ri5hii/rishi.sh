@@ -1,5 +1,5 @@
 ---
-# Copy this file to public/content/projects/<slug>.md and fill in the fields.
+# Copy this file to src/content/projects/<slug>.md and fill in the fields.
 # Author plain markdown only: no HTML, no CSS class names.
 # Each "## Heading" becomes one card in terminal mode and one section in Bulletuin.
 name: Project Name

@@ -4,7 +4,7 @@
 import { getAbout } from "../../lib/content/aboutRecords";
 import { getContact } from "../../lib/content/contactRecords";
 import { getProjects } from "../../lib/content/projectRecords";
-import blogPosts from "../../../public/content/blog/index.json";
+import blogPosts from "../../content/blog/index.json";
 
 const about = await getAbout();
 const aboutJson = JSON.stringify(about).replace(/</g, "\\u003c");
