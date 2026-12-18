@@ -295,28 +295,43 @@
     background: rgba(var(--bg-color), var(--surface-opacity));
     padding: clamp(0.35rem, 1vw, 0.62rem) clamp(0.5rem, 1.3vw, 0.9rem);
     min-height: 2.2rem;
+  }
+
+  /* Footer status readouts. */
+  .BulletuinApp .FooterStatus {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.5rem, 2vw, 1.5rem);
+    width: 100%;
+    font-size: clamp(0.62rem, 0.85vw, 0.72rem);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--main-color);
+    opacity: 0.75;
+  }
+
+  .BulletuinApp .FooterSegment {
+    white-space: nowrap;
+  }
+
+  .BulletuinApp .FooterBuild {
+    flex: 1;
+    min-width: 0;
     overflow: hidden;
-    max-height: 12rem;
-    transition:
-      max-height 180ms ease,
-      padding-block 180ms ease,
-      border-block-width 180ms ease,
-      opacity 180ms ease;
+    text-overflow: ellipsis;
   }
 
-  /* Footer collapses while the content is being read. */
-  .BulletuinApp.is-footer-hidden .BulletuinFooterRow {
-    max-height: 0;
-    min-height: 0;
-    padding-block: 0;
-    border-block-width: 0;
-    opacity: 0;
-    pointer-events: none;
+  .BulletuinApp .FooterClock {
+    color: var(--accent-color);
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .BulletuinApp .BulletuinFooterRow {
-      transition: none;
+  @media (max-width: 640px) {
+    .BulletuinApp .FooterViewport {
+      display: none;
+    }
+
+    .BulletuinApp .FooterStatus {
+      gap: 0.5rem;
     }
   }
 
