@@ -11,7 +11,7 @@ A dual-mode portfolio: an interactive terminal and a conventional "Bulletuin" in
 - **Terminal** (`/`, `/terminal`) — a command-driven session with persistent history.
 - **Bulletuin** (`/bulletuin/*`) — a multi-page, terminal-styled interface with tabs, cards and detail dialogs.
 
-Both modes read from `public/content/`, so projects, posts, links and bio text are edited once and appear everywhere.
+Both modes read from `src/content/`, so projects, posts, links and bio text are edited once and appear everywhere.
 
 ---
 
@@ -61,7 +61,7 @@ Keyboard: ↑/↓ history, TAB autocomplete, Ctrl/Cmd+I to focus the prompt.
 ## Content
 
 ```
-public/content/
+src/content/
 ├── about/index.md        bio, meta rows and sections
 ├── blog/index.json       local post data
 ├── contact/index.md      links shared by command and page

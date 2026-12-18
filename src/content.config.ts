@@ -13,7 +13,7 @@ const groupIds = PROJECT_GROUP_IDS as [ProjectGroupId, ...ProjectGroupId[]];
 
 // About content shared by the terminal about command and the Bulletuin pages.
 const about = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./public/content/about" }),
+  loader: glob({ pattern: "**/*.md", base: "./src/content/about" }),
   schema: z.object({
     headline: z.string(),
     summary: z.string(),
@@ -28,7 +28,7 @@ const about = defineCollection({
 
 // Contact links shared by the terminal command and the Bulletuin contact page.
 const contact = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./public/content/contact" }),
+  loader: glob({ pattern: "**/*.md", base: "./src/content/contact" }),
   schema: z.object({
     headline: z.string(),
     summary: z.string(),
@@ -50,7 +50,7 @@ const contact = defineCollection({
 
 // Grouped external links shown on the Bulletuin resources page.
 const resources = defineCollection({
-  loader: glob({ pattern: "**/*.json", base: "./public/content/resources" }),
+  loader: glob({ pattern: "**/*.json", base: "./src/content/resources" }),
   schema: z.object({
     label: z.string(),
     order: z.number().default(0),
@@ -65,9 +65,9 @@ const resources = defineCollection({
 });
 
 // Projects feed both the terminal detail renderer and the Bulletuin project page.
-// Copy public/content/project-template.md into public/content/projects/ to add one.
+// Copy src/content/project-template.md into src/content/projects/ to add one.
 const projects = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./public/content/projects" }),
+  loader: glob({ pattern: "**/*.md", base: "./src/content/projects" }),
   schema: z.object({
     name: z.string(),
     repo: z.string(),

@@ -4,6 +4,9 @@ import { fetchAboutRenderedHtml, renderWhoamiHtml } from "./about";
 import { fetchBlogIndexHtml, fetchBlogPostHtml } from "./blog";
 import { COMMANDS } from "./commands";
 import { fetchContactHtml, resolveContactLink } from "./contact";
+
+// Bundled resume asset URL, emitted by Vite.
+const RESUME_URL = new URL("../../assets/resume.pdf", import.meta.url).href;
 import { renderHelpCommand, renderHelpIndex } from "./help";
 import { fetchProjectReadmeHtml, fetchProjectsIndexHtml } from "./projects";
 
@@ -466,7 +469,7 @@ export const executeCommand = async (input: string): Promise<EngineResult> => {
 
     return {
       output: "Opening resume...",
-      openUrl: "/resume.pdf",
+      openUrl: RESUME_URL,
       openInNewTab: true,
     };
   }
