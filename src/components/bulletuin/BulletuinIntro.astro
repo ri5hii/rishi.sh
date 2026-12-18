@@ -1,34 +1,39 @@
 ---
-// Static introduction block shown under the home hero.
+// Introduction block under the home hero, sourced from shared about content.
+import { getAbout } from "../../lib/content/aboutRecords";
+
+const about = await getAbout();
 ---
 
-<section class="Intro">
-  <h2 class="SectionRule"><span>about</span></h2>
-  <p class="IntroText">
-    Computer Science student focused on backend engineering and system design.
-    I care about how systems behave under load, scale across environments, and
-    stay reliable in production.
-  </p>
-  <hr class="IntroRule" />
-  <dl class="IntroMeta">
-    <div class="IntroMetaRow">
-      <dt>focus</dt>
-      <dd>backend · systems · security</dd>
-    </div>
-    <div class="IntroMetaRow">
-      <dt>stack</dt>
-      <dd>Go · Python · Rust · TypeScript</dd>
-    </div>
-    <div class="IntroMetaRow">
-      <dt>now</dt>
-      <dd>building rishi.sh + local-first tools</dd>
-    </div>
-    <div class="IntroMetaRow">
-      <dt>elsewhere</dt>
-      <dd>
-        <a href="https://github.com/ri5hii">github.com/ri5hii</a> ·
-        <a href="https://rishi.sh"> rishi.sh</a>
-      </dd>
-    </div>
-  </dl>
-</section>
+{
+  about && (
+    <section class="Intro">
+      <h2 class="SectionRule">
+        <span>about</span>
+      </h2>
+      <p class="IntroText">{about.summary}</p>
+      <hr class="IntroRule" />
+      <dl class="IntroMeta">
+        {about.meta.map((row) => (
+          <div class="IntroMetaRow">
+            <dt>{row.label}</dt>
+            <dd>{row.value}</dd>
+          </div>
+        ))}
+        {about.links.length > 0 && (
+          <div class="IntroMetaRow">
+            <dt>elsewhere</dt>
+            <dd>
+              {about.links.map((link, index) => (
+                <span>
+                  {index > 0 ? " · " : ""}
+                  <a href={link.href}>{link.label}</a>
+                </span>
+              ))}
+            </dd>
+          </div>
+        )}
+      </dl>
+    </section>
+  )
+}

@@ -26,9 +26,7 @@ const repoLabel = project.url.replace(/^https?:\/\//, "");
       {
         project.sections.map((section) => (
           <section class="ProjectSection">
-            <h3 class="ProjectSectionTitle">
-              <Fragment set:html={section.title} />
-            </h3>
+            <h3 class="ProjectSectionTitle">{section.title}</h3>
             <Fragment set:html={section.html} />
           </section>
         ))

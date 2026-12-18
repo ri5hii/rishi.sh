@@ -153,10 +153,15 @@
     background: var(--selection);
   }
 
+  /* Content links inherit the active palette. */
+  .BulletuinApp a {
+    color: var(--accent-color);
+  }
+
   /* Full-width top header bar. */
   .BulletuinApp .Header {
     width: 100%;
-    height: clamp(3rem, 6vw, 3.8rem);
+    min-height: clamp(3rem, 6vw, 3.8rem);
     max-width: none;
     margin: 0;
     border: 1px solid var(--border-dim);
@@ -465,6 +470,7 @@
     border: 1px solid var(--main-color);
     background: var(--panel-bg);
     backdrop-filter: blur(var(--panel-blur));
+    container-type: inline-size;
   }
 
   /* Inverted card header bar. */
@@ -504,6 +510,57 @@
 
   .BulletuinApp .CardBody > :last-child {
     margin-bottom: 0;
+  }
+
+  .BulletuinApp .CardBody pre {
+    margin: 0.35rem 0;
+    padding: 0.55rem 0.65rem;
+    border: 1px solid var(--border-dim);
+    background: rgba(var(--bg-color), 0.25);
+    overflow-x: auto;
+    font-size: 0.92em;
+  }
+
+  /* Native details blocks inside cards mirror the Section component. */
+  .BulletuinApp .CardBody details {
+    border: 1px solid var(--main-color);
+    background: rgba(var(--bg-color), 0.2);
+  }
+
+  .BulletuinApp .CardBody details summary {
+    cursor: pointer;
+    padding: 0.28rem 0.55rem;
+    background: linear-gradient(
+      90deg,
+      transparent -10%,
+      rgba(var(--bg-color), 0.4) 65%
+    );
+  }
+
+  .BulletuinApp .CardBody details summary:hover {
+    background: var(--main-color);
+    color: rgba(var(--bg-color), 0.95);
+  }
+
+  .BulletuinApp .CardBody details > :not(summary) {
+    padding: 0.55rem 0.9rem;
+  }
+
+  /* Deterministic two-column info split inside a card. */
+  .BulletuinApp .CardBody--twoColumn {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(0.75rem, 2vw, 1.5rem);
+  }
+
+  .BulletuinApp .CardBody--twoColumn .CardColumn:first-child {
+    max-width: 60ch;
+  }
+
+  @container (min-width: 40rem) {
+    .BulletuinApp .CardBody--twoColumn {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    }
   }
 
   .BulletuinApp .CardFooter {
@@ -589,6 +646,48 @@
   .BulletuinApp .Tag--oss {
     border-color: var(--accent-color);
     color: var(--accent-color);
+  }
+
+  /* Resource directory rows. */
+  .BulletuinApp .ResourceList {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .BulletuinApp .ResourceItem {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding: 0.12rem 0;
+    border-bottom: 1px dotted var(--border-dim);
+  }
+
+  .BulletuinApp .ResourceItem:last-child {
+    border-bottom: 0;
+  }
+
+  .BulletuinApp .ResourceLink {
+    color: var(--main-color);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .BulletuinApp .ResourceLink:hover,
+  .BulletuinApp .ResourceLink:focus-visible {
+    background: var(--main-color);
+    color: rgba(var(--bg-color), 0.95);
+    text-decoration: none;
+    outline: none;
+  }
+
+  .BulletuinApp .ResourceNote {
+    font-size: 0.92em;
+    opacity: 0.6;
   }
 
   /* Home hero: compact greeting above the dominant animated banner. */

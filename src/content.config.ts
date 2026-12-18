@@ -11,6 +11,37 @@ import {
 // Group ids stay derived from the tab config so adding a tab only touches one file.
 const groupIds = PROJECT_GROUP_IDS as [ProjectGroupId, ...ProjectGroupId[]];
 
+// About content shared by the terminal about command and the Bulletuin pages.
+const about = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./public/content/about" }),
+  schema: z.object({
+    headline: z.string(),
+    summary: z.string(),
+    meta: z
+      .array(z.object({ label: z.string(), value: z.string() }))
+      .default([]),
+    links: z
+      .array(z.object({ label: z.string(), href: z.string() }))
+      .default([]),
+  }),
+});
+
+// Grouped external links shown on the Bulletuin resources page.
+const resources = defineCollection({
+  loader: glob({ pattern: "**/*.json", base: "./public/content/resources" }),
+  schema: z.object({
+    label: z.string(),
+    order: z.number().default(0),
+    links: z.array(
+      z.object({
+        label: z.string(),
+        href: z.url(),
+        note: z.string().optional(),
+      }),
+    ),
+  }),
+});
+
 // Projects feed both the terminal detail renderer and the Bulletuin project page.
 // Copy public/content/project-template.md into public/content/projects/ to add one.
 const projects = defineCollection({
@@ -31,4 +62,4 @@ const projects = defineCollection({
   }),
 });
 
-export const collections = { projects };
+export const collections = { about, projects, resources };

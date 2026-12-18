@@ -5,11 +5,15 @@ interface Props {
   meta?: string;
   variant?: "panel" | "project" | "post" | "info" | "contact";
   span?: boolean;
+  columns?: boolean;
 }
 
-const { title, meta, variant = "panel", span = false } = Astro.props;
+const { title, meta, variant = "panel", span = false, columns = false } =
+  Astro.props;
 const hasHeader = Boolean(title || meta);
 const hasFooter = Astro.slots.has("footer");
+const hasAside = Astro.slots.has("aside");
+const twoColumn = columns && hasAside;
 ---
 
 <article
@@ -27,6 +31,21 @@ const hasFooter = Astro.slots.has("footer");
       </header>
     )
   }
-  <div class="CardBody"><slot /></div>
+  <div class:list={{ CardBody: true, "CardBody--twoColumn": twoColumn }}>
+    {
+      twoColumn ? (
+        <Fragment>
+          <div class="CardColumn">
+            <slot />
+          </div>
+          <div class="CardColumn">
+            <slot name="aside" />
+          </div>
+        </Fragment>
+      ) : (
+        <slot />
+      )
+    }
+  </div>
   {hasFooter && <footer class="CardFooter"><slot name="footer" /></footer>}
 </article>
