@@ -1,0 +1,16 @@
+---
+// Collapsible content section with a themed summary row.
+interface Props {
+  title: string;
+  open?: boolean;
+}
+
+const { title, open = false } = Astro.props;
+---
+
+<details class="Section" open={open}>
+  <summary class="SectionSummary">
+    <h2 class="SectionTitle">{title}</h2>
+  </summary>
+  <div class="SectionBody"><slot /></div>
+</details>

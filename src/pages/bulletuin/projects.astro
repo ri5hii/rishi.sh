@@ -1,0 +1,69 @@
+---
+// Bulletuin projects route: category tabs, project cards and detail dialogs.
+import BulletuinLayout from "../../layouts/BulletuinLayout.astro";
+import ProjectCard from "../../components/bulletuin/ProjectCard.astro";
+import ProjectDialog from "../../components/bulletuin/ProjectDialog.astro";
+import { getProjects } from "../../lib/content/projectRecords";
+import { PROJECT_GROUPS } from "../../lib/content/projectGroups";
+
+const projects = (await getProjects()).filter(
+  (project) => !project.excluded && project.groups.length > 0,
+);
+
+const groups = PROJECT_GROUPS.map((group) => ({
+  ...group,
+  projects: projects.filter((project) => project.groups.includes(group.id)),
+}));
+---
+
+<BulletuinLayout current="projects" route="projects" layout="stack">
+  <div class="ProjectTabs" role="tablist" aria-label="Project categories">
+    {
+      groups.map((group, index) => (
+        <button
+          class="ProjectTab"
+          type="button"
+          role="tab"
+          id={`project-tab-${group.id}`}
+          data-project-tab={group.id}
+          aria-controls={`project-panel-${group.id}`}
+          aria-selected={index === 0}
+          tabindex={index === 0 ? 0 : -1}
+        >
+          &lt;{group.label}&gt;
+        </button>
+      ))
+    }
+  </div>
+
+  {
+    groups.map((group, index) => (
+      <section
+        class="ProjectPanel"
+        id={`project-panel-${group.id}`}
+        role="tabpanel"
+        aria-labelledby={`project-tab-${group.id}`}
+        data-project-panel={group.id}
+        hidden={index !== 0}
+      >
+        {group.projects.length ? (
+          <div class="ProjectGrid">
+            {group.projects.map((project) => (
+              <ProjectCard project={project} />
+            ))}
+          </div>
+        ) : (
+          <p class="ProjectEmpty">No projects in this category yet.</p>
+        )}
+      </section>
+    ))
+  }
+
+  {projects.map((project) => <ProjectDialog project={project} />)}
+</BulletuinLayout>
+
+<script>
+  import { initProjectPage } from "../../lib/bulletuin/projects";
+
+  initProjectPage();
+</script>

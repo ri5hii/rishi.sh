@@ -1,3 +1,17 @@
+---
+// Terminal window: boot log, session output and prompt, plus the client runtime
+// that executes commands and handles input UX.
+import { readFileSync } from "node:fs";
+import { getProjects } from "../../lib/content/projectRecords";
+
+const projects = await getProjects();
+const projectsJson = JSON.stringify(projects).replace(/</g, "\\u003c");
+const blogJson = readFileSync("public/content/blog/index.json", "utf8").replace(
+  /</g,
+  "\\u003c",
+);
+---
+
 <section class="Terminal">
   <div class="TerminalWindow">
     <!-- Window Controls -->
@@ -76,9 +90,23 @@
 
       <div id="session-log" class="TerminalLog TerminalLog--session"></div>
 
+      <script
+        type="application/json"
+        id="content-projects"
+        is:inline
+        set:html={projectsJson}
+      />
+
+      <script
+        type="application/json"
+        id="content-blog"
+        is:inline
+        set:html={blogJson}
+      />
+
       <script>
         // Terminal runtime: handles command execution, rendering, shortcuts, and input UX.
-        import { executeCommand } from "../../lib/engine";
+        import { executeCommand } from "../../lib/terminal/engine";
 
         const log = document.getElementById("boot-log");
         const sessionLog = document.getElementById("session-log");

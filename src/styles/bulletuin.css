@@ -1,0 +1,793 @@
+/*
+  Bulletuin mode styles: theme tokens and palettes, shell layout, header and
+  footer, cards, and page-specific project layouts.
+*/
+@font-face {
+  font-family: "Terminus";
+  src: url("/bulletuin/fonts/terminus-webfont.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@layer components {
+  /* Bulletuin design tokens. Theme palette blocks below override the color set. */
+  .BulletuinApp {
+    /* Theme colors (deepsea defaults). */
+    --main-color: #cbe9d1;
+    --accent-color: #b9d7cb;
+    --bg-color: 9, 95, 92;
+    --bg-opacity: 0.15;
+    --selection: #56705a;
+
+    /* Derived color variants. */
+    --main-color-40: color-mix(in srgb, var(--main-color) 40%, transparent);
+    --main-color-20: color-mix(in srgb, var(--main-color) 20%, transparent);
+    --border-dim: color-mix(in srgb, var(--main-color) 50%, transparent);
+
+    /* Surface treatment. */
+    --surface-opacity: 0.55;
+    --panel-bg: linear-gradient(
+      45deg,
+      rgba(var(--bg-color), 0.05) 70%,
+      rgba(var(--bg-color), 0.2) 110%
+    );
+    --panel-blur: 4px;
+
+    /* Semantic colors. */
+    --warning-color: #f05656;
+    --info-color: #ffffff;
+    --success-color: #b7f15f;
+  }
+
+  /* Theme palettes applied through [data-bulletuin-theme] on the document root. */
+  :root[data-bulletuin-theme="deepsea"] .BulletuinApp {
+    --main-color: #cbe9d1;
+    --accent-color: #cbe9d1;
+    --bg-color: 9, 95, 92;
+    --selection: #56705a;
+    --surface-opacity: 0.18;
+  }
+
+  /* Gruvbox (sourced from opencode). */
+  :root[data-bulletuin-theme="gruvbox"] .BulletuinApp {
+    --main-color: #ebdbb2;
+    --accent-color: #83a598;
+    --bg-color: 40, 40, 40;
+    --selection: #504945;
+  }
+
+  /* Dracula (sourced from opencode). */
+  :root[data-bulletuin-theme="dracula"] .BulletuinApp {
+    --main-color: #f8f8f2;
+    --accent-color: #bd93f9;
+    --bg-color: 40, 42, 54;
+    --selection: #44475a;
+  }
+
+  /* Tokyo Night (sourced from opencode). */
+  :root[data-bulletuin-theme="tokyonight"] .BulletuinApp {
+    --main-color: #c8d3f5;
+    --accent-color: #82aaff;
+    --bg-color: 26, 27, 38;
+    --selection: #222436;
+  }
+
+  /* Everforest (sourced from opencode). */
+  :root[data-bulletuin-theme="everforest"] .BulletuinApp {
+    --main-color: #d3c6aa;
+    --accent-color: #a7c080;
+    --bg-color: 45, 53, 59;
+    --selection: #343f44;
+  }
+
+  /* Matrix (sourced from opencode). */
+  :root[data-bulletuin-theme="matrix"] .BulletuinApp {
+    --main-color: #62ff94;
+    --accent-color: #2eff6a;
+    --bg-color: 10, 14, 10;
+    --selection: #141c12;
+  }
+
+  /* Acid Lime (sourced from ghostty). */
+  :root[data-bulletuin-theme="acid-lime"] .BulletuinApp {
+    --main-color: #d4efbc;
+    --accent-color: #97e63c;
+    --bg-color: 8, 12, 5;
+    --selection: #1b2a10;
+  }
+
+  /* Bulletuin page root wrapper. */
+  .BulletuinApp {
+    font-family: "Terminus", "JetBrains Mono", ui-monospace, monospace;
+    height: 100svh;
+    height: 100dvh;
+    width: 100%;
+    padding: 0;
+    background-color: #000;
+    background-image:
+      radial-gradient(
+        ellipse at center,
+        rgba(0, 0, 0, 0) 50%,
+        rgba(var(--bg-color), 0.2) 250%
+      ),
+      linear-gradient(
+        rgba(var(--bg-color), var(--bg-opacity)),
+        rgba(var(--bg-color), var(--bg-opacity))
+      );
+    color: var(--main-color);
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    overflow: hidden;
+  }
+
+  /* Text selection follows the active palette. */
+  .BulletuinApp ::selection {
+    background: var(--selection);
+  }
+
+  /* Full-width top header bar. */
+  .BulletuinApp .Header {
+    width: 100%;
+    height: clamp(3rem, 6vw, 3.8rem);
+    max-width: none;
+    margin: 0;
+    border: 1px solid var(--border-dim);
+    background: rgba(var(--bg-color), var(--surface-opacity));
+    box-shadow: 0 16px 34px -20px rgba(0, 0, 0, 0.8);
+    padding: 0;
+    display: block;
+  }
+
+  /* Header row: nav links and Bulletuin UI button on one line. */
+  .BulletuinApp .HeaderInner {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.65rem;
+    width: 100%;
+    padding: clamp(0.35rem, 1vw, 0.62rem) clamp(0.5rem, 1.3vw, 0.9rem);
+    background: transparent;
+  }
+
+  /* Keep nav flexible and button fixed-width. */
+  .BulletuinApp .HeaderInner .NavBar {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .BulletuinApp .HeaderInner .Button--bulletuin {
+    flex: 0 0 auto;
+  }
+
+  /* Shared button container. */
+  .BulletuinApp .Button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-width: 0;
+  }
+
+  /* Shared sizing for header controls (mode toggle and theme picker). */
+  .BulletuinApp .Button--bulletuin,
+  .BulletuinApp .ThemeSummary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(0.7rem, 1.15vw, 0.82rem);
+    letter-spacing: 0.08em;
+    line-height: 1;
+    padding: 0.3rem 0.55rem;
+  }
+
+  /* Solid mode-toggle button. */
+  .BulletuinApp .Button--bulletuin {
+    font-family: "Terminus", "JetBrains Mono", ui-monospace, monospace;
+    border: 1px solid var(--accent-color);
+    background: var(--accent-color);
+    color: rgba(var(--bg-color), 0.95);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition:
+      border-color 160ms ease,
+      color 160ms ease,
+      background-color 160ms ease;
+  }
+
+  .BulletuinApp .Button--bulletuin:hover,
+  .BulletuinApp .Button--bulletuin:focus-visible {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+    background: transparent;
+    outline: none;
+  }
+
+  /* Material icon slot. */
+  .BulletuinApp .ButtonIndicator {
+    opacity: 0.82;
+  }
+
+  /* Button text helper. */
+  .BulletuinApp .ButtonText {
+    line-height: 1;
+  }
+
+  /* Primary nav row. */
+  .BulletuinApp .NavBar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.38rem;
+    align-items: center;
+  }
+
+  /* Nav link default (inactive) style. */
+  .BulletuinApp .NavLink {
+    display: inline-block;
+    border: 1px solid transparent;
+    color: var(--main-color);
+    background: transparent;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+    font-size: clamp(0.76rem, 1.22vw, 0.92rem);
+    letter-spacing: 0.03em;
+    padding: 0.22rem 0.5rem;
+    transition:
+      border-color 160ms ease,
+      color 160ms ease,
+      background-color 160ms ease,
+      transform 160ms ease;
+  }
+
+  .BulletuinApp .NavLink:hover,
+  .BulletuinApp .NavLink:focus-visible {
+    color: var(--main-color);
+    background: var(--main-color-20);
+    text-decoration-color: var(--main-color);
+    transform: none;
+    outline: none;
+  }
+
+  /* Active nav item uses inverse highlight. */
+  .BulletuinApp .NavLink.is-active {
+    border-color: var(--accent-color);
+    color: rgba(var(--bg-color), 0.95);
+    background: var(--accent-color);
+    text-decoration: none;
+  }
+
+  /* Full-width footer bar pinned at bottom. */
+  .BulletuinApp .BulletuinFooterRow {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    border: 1px solid var(--border-dim);
+    background: rgba(var(--bg-color), var(--surface-opacity));
+    padding: clamp(0.35rem, 1vw, 0.62rem) clamp(0.5rem, 1.3vw, 0.9rem);
+    min-height: 2.2rem;
+    overflow: hidden;
+    max-height: 12rem;
+    transition:
+      max-height 180ms ease,
+      padding-block 180ms ease,
+      border-block-width 180ms ease,
+      opacity 180ms ease;
+  }
+
+  /* Footer collapses while the content is being read. */
+  .BulletuinApp.is-footer-hidden .BulletuinFooterRow {
+    max-height: 0;
+    min-height: 0;
+    padding-block: 0;
+    border-block-width: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .BulletuinApp .BulletuinFooterRow {
+      transition: none;
+    }
+  }
+
+  /* Scrollable content region between the header and footer. */
+  .BulletuinContentPanel {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: clamp(0.5rem, 2vw, 1.25rem);
+  }
+
+  /* Page layout root inside the content region. */
+  .BulletuinPageContent {
+    width: 100%;
+    max-width: 88rem;
+    min-height: 100%;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.6rem, 1.5vw, 1rem);
+  }
+
+  /* Grid layout for card collections. */
+  .BulletuinPageContent[data-layout="grid"] {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    align-content: start;
+  }
+
+  /* Narrow single-column layout for focused pages. */
+  .BulletuinPageContent[data-layout="narrow"] {
+    max-width: 44rem;
+  }
+
+  /* Two-column layout for the home page on wide screens. */
+  @media (min-width: 900px) {
+    .BulletuinPageContent[data-layout="split"] {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      align-content: start;
+    }
+  }
+
+  /* Mobile compaction. */
+  @media (max-width: 640px) {
+    .BulletuinApp {
+      padding: 0;
+    }
+
+    .BulletuinApp .Header {
+      padding: 0;
+    }
+
+    .BulletuinApp .HeaderInner {
+      gap: 0.45rem;
+    }
+
+    .BulletuinApp .NavLink {
+      padding: 0.2rem 0.42rem;
+      font-size: 0.78rem;
+    }
+
+    .BulletuinApp .ThemeOption {
+      font-size: 0.68rem;
+      padding: 0.3rem 0.45rem;
+    }
+  }
+
+  /* Theme selector in the header. */
+  .BulletuinApp .ThemeSelector {
+    position: relative;
+    flex: 0 0 auto;
+    width: auto;
+    margin: 0;
+    border: 1px solid var(--border-dim);
+    background: rgba(var(--bg-color), var(--surface-opacity));
+    color: var(--main-color);
+    z-index: 60;
+  }
+
+  /* Collapsible theme selector header. */
+  .BulletuinApp .ThemeSummary {
+    display: flex;
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+    text-transform: uppercase;
+  }
+
+  .BulletuinApp .ThemeSummary::-webkit-details-marker {
+    display: none;
+  }
+
+  .BulletuinApp .ThemeSummary:hover,
+  .BulletuinApp .ThemeSummary:focus-visible {
+    background: var(--accent-color);
+    color: rgba(var(--bg-color), 0.95);
+    outline: none;
+  }
+
+  /* Vertical list of theme options. */
+  .BulletuinApp .ThemeList {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    min-width: 10rem;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border-dim);
+    background: rgba(var(--bg-color), var(--surface-opacity));
+    backdrop-filter: blur(var(--panel-blur));
+    box-shadow: 0 12px 28px -18px rgba(0, 0, 0, 0.9);
+  }
+
+  /* Individual theme picker button. */
+  .BulletuinApp .ThemeOption {
+    appearance: none;
+    border: 0;
+    border-bottom: 1px dotted var(--border-dim);
+    background: transparent;
+    color: var(--main-color);
+    font: inherit;
+    font-size: clamp(0.68rem, 1vw, 0.78rem);
+    letter-spacing: 0.06em;
+    text-align: left;
+    text-transform: uppercase;
+    padding: 0.35rem 0.6rem;
+    cursor: pointer;
+    transition:
+      background-color 160ms ease,
+      color 160ms ease;
+  }
+
+  .BulletuinApp .ThemeOption:last-child {
+    border-bottom: 0;
+  }
+
+  .BulletuinApp .ThemeOption:hover,
+  .BulletuinApp .ThemeOption:focus-visible,
+  .BulletuinApp .ThemeOption.is-active {
+    background: var(--accent-color);
+    color: rgba(var(--bg-color), 0.95);
+    outline: none;
+  }
+
+  /* Content card framing. */
+  .BulletuinApp .Card {
+    min-width: 0;
+    border: 1px solid var(--main-color);
+    background: var(--panel-bg);
+    backdrop-filter: blur(var(--panel-blur));
+  }
+
+  /* Inverted card header bar. */
+  .BulletuinApp .CardHeader {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding: 0.28rem 0.55rem;
+    background: var(--main-color);
+    color: rgba(var(--bg-color), 0.95);
+  }
+
+  .BulletuinApp .CardTitle {
+    margin: 0;
+    font-size: clamp(0.78rem, 1.2vw, 0.92rem);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .BulletuinApp .CardMeta {
+    font-size: clamp(0.66rem, 0.95vw, 0.76rem);
+    white-space: nowrap;
+    opacity: 0.8;
+  }
+
+  .BulletuinApp .CardBody {
+    padding: clamp(0.55rem, 1.4vw, 0.9rem);
+    font-size: clamp(0.74rem, 1.1vw, 0.86rem);
+    line-height: 1.55;
+  }
+
+  .BulletuinApp .CardBody > :first-child {
+    margin-top: 0;
+  }
+
+  .BulletuinApp .CardBody > :last-child {
+    margin-bottom: 0;
+  }
+
+  .BulletuinApp .CardFooter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0 0.9rem 0.8rem;
+  }
+
+  /* Full-row card inside a grid layout. */
+  .BulletuinApp .Card--span {
+    grid-column: 1 / -1;
+  }
+
+  /* Collapsible section block. */
+  .BulletuinApp .Section {
+    border: 1px solid var(--main-color);
+    background: rgba(var(--bg-color), 0.2);
+  }
+
+  .BulletuinApp .SectionSummary {
+    cursor: pointer;
+    user-select: none;
+    padding: 0.28rem 0.55rem;
+    background: linear-gradient(
+      90deg,
+      transparent -10%,
+      rgba(var(--bg-color), 0.4) 65%
+    );
+  }
+
+  .BulletuinApp .SectionSummary:hover {
+    background: var(--main-color);
+    color: rgba(var(--bg-color), 0.95);
+  }
+
+  .BulletuinApp .SectionTitle {
+    display: inline;
+    margin: 0;
+    font-size: clamp(0.76rem, 1.15vw, 0.9rem);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .BulletuinApp .SectionBody {
+    padding: clamp(0.55rem, 1.4vw, 0.9rem);
+    font-size: clamp(0.74rem, 1.1vw, 0.86rem);
+    line-height: 1.55;
+  }
+
+  /* Inline tag chip row. */
+  .BulletuinApp .TagList {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  /* Individual tag chip. */
+  .BulletuinApp .Tag {
+    padding: 0.08rem 0.3rem;
+    border: 1px solid var(--main-color);
+    background: linear-gradient(
+      90deg,
+      transparent -5%,
+      rgba(var(--bg-color), 0.3) 75%
+    );
+    font-size: clamp(0.64rem, 0.95vw, 0.74rem);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .BulletuinApp .Tag--active {
+    border-color: var(--success-color);
+    color: var(--success-color);
+  }
+
+  .BulletuinApp .Tag--inactive {
+    border-color: var(--warning-color);
+    color: var(--warning-color);
+  }
+
+  .BulletuinApp .Tag--oss {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+  }
+
+  /* Project category tabs. */
+  .BulletuinApp .ProjectTabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem;
+  }
+
+  /* ASCII-style category tab (<Personal>, <OSS>). */
+  .BulletuinApp .ProjectTab {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--main-color);
+    opacity: 0.5;
+    font: inherit;
+    font-size: clamp(0.78rem, 1.2vw, 0.92rem);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 0.24rem 0.4rem;
+    cursor: pointer;
+    transition:
+      color 160ms ease,
+      opacity 160ms ease;
+  }
+
+  .BulletuinApp .ProjectTab[aria-selected="true"] {
+    color: var(--accent-color);
+    opacity: 1;
+  }
+
+  .BulletuinApp .ProjectTab:hover,
+  .BulletuinApp .ProjectTab:focus-visible {
+    opacity: 1;
+    text-decoration: underline;
+    outline: none;
+  }
+
+  /* Empty category message. */
+  .BulletuinApp .ProjectEmpty {
+    margin: 0;
+    opacity: 0.6;
+    font-size: clamp(0.72rem, 1vw, 0.82rem);
+  }
+
+  /* Responsive project card grid. */
+  .BulletuinApp .ProjectGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: clamp(0.6rem, 1.5vw, 1rem);
+  }
+
+  /* Clickable project card. */
+  .BulletuinApp .Card--project {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    transition:
+      border-color 160ms ease,
+      background-color 160ms ease;
+  }
+
+  .BulletuinApp .Card--project:hover,
+  .BulletuinApp .Card--project:focus-within {
+    border-color: var(--accent-color);
+  }
+
+  .BulletuinApp .ProjectName {
+    margin: 0;
+    font-size: clamp(0.82rem, 1.25vw, 0.98rem);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* Stretched button makes the whole card open the dialog. */
+  .BulletuinApp .ProjectOpen {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--accent-color);
+    font: inherit;
+    text-align: left;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  .BulletuinApp .ProjectOpen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .BulletuinApp .ProjectOpen:focus-visible {
+    outline: 1px solid var(--accent-color);
+    outline-offset: 2px;
+  }
+
+  .BulletuinApp .ProjectDescription {
+    margin: 0;
+    opacity: 0.85;
+    line-height: 1.5;
+  }
+
+  /* GitHub link sits above the stretched card hit area. */
+  .BulletuinApp .ProjectRepo {
+    position: relative;
+    z-index: 1;
+    width: max-content;
+    color: var(--accent-color);
+    font-size: clamp(0.68rem, 1vw, 0.78rem);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .BulletuinApp .ProjectRepo:hover {
+    background: var(--accent-color);
+    color: rgba(var(--bg-color), 0.95);
+    text-decoration: none;
+  }
+
+  /* Pin the repo link to the bottom of equal-height cards. */
+  .BulletuinApp .Card--project .ProjectRepo {
+    margin-top: auto;
+  }
+
+  /* Project detail overlay. */
+  .BulletuinApp .ProjectDialog {
+    width: min(64rem, 92vw);
+    max-width: none;
+    max-height: 85dvh;
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--main-color);
+    background: color-mix(in srgb, rgb(var(--bg-color)) 35%, black);
+    color: var(--main-color);
+    overflow: hidden;
+  }
+
+  .BulletuinApp .ProjectDialog::backdrop {
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(3px);
+  }
+
+  .BulletuinApp .ProjectDialogInner {
+    display: flex;
+    flex-direction: column;
+    max-height: 85dvh;
+  }
+
+  .BulletuinApp .ProjectDialogHeader {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.3rem 0.55rem;
+    background: var(--main-color);
+    color: rgba(var(--bg-color), 0.95);
+  }
+
+  .BulletuinApp .ProjectDialogTitle {
+    flex: 1;
+    margin: 0;
+    font-size: clamp(0.82rem, 1.2vw, 0.96rem);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .BulletuinApp .ProjectDialogHeader .ProjectRepo {
+    color: inherit;
+  }
+
+  .BulletuinApp .ProjectDialogClose {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 1.1em;
+    line-height: 1;
+    padding: 0 0.2rem;
+    cursor: pointer;
+  }
+
+  .BulletuinApp .ProjectDialogBody {
+    min-height: 0;
+    overflow-y: auto;
+    padding: clamp(0.6rem, 1.6vw, 1rem);
+    font-size: clamp(0.74rem, 1.1vw, 0.86rem);
+    line-height: 1.55;
+  }
+
+  .BulletuinApp .ProjectIntro {
+    margin: 0 0 0.8rem;
+    white-space: pre-line;
+  }
+
+  .BulletuinApp .ProjectSection {
+    margin-top: 0.8rem;
+    padding-left: 0.6rem;
+    border-left: 1px solid var(--border-dim);
+  }
+
+  .BulletuinApp .ProjectSectionTitle {
+    margin: 0 0 0.35rem;
+    color: var(--accent-color);
+    font-size: clamp(0.76rem, 1.1vw, 0.88rem);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .BulletuinApp .ProjectDialogBody ul {
+    margin: 0.25rem 0;
+    padding-left: 1.15rem;
+  }
+
+  .BulletuinApp .ProjectDialogBody a {
+    color: var(--accent-color);
+  }
+}
+
+/* Material Symbols defaults are unlayered, so icon sizing must be too. */
+.BulletuinApp .ButtonIndicator {
+  font-size: 1em;
+  line-height: 1;
+}

@@ -1,0 +1,16 @@
+---
+// Restores the saved Bulletuin theme before first paint to avoid a palette flash.
+import { THEMES, THEME_STORAGE_KEY } from "../../lib/bulletuin/themes";
+
+const themeIds = THEMES.map((theme) => theme.id);
+---
+
+<script is:inline define:vars={{ THEME_STORAGE_KEY, themeIds }}>
+  // Restore the saved bulletuin theme before first paint to avoid a palette flash.
+  try {
+    const theme = localStorage.getItem(THEME_STORAGE_KEY);
+    if (themeIds.includes(theme)) {
+      document.documentElement.dataset.bulletuinTheme = theme;
+    }
+  } catch {}
+</script>
