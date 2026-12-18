@@ -113,5 +113,5 @@ export const COMMANDS: Record<string, CommandDefinition> = {
   },
 };
 
-// Sorted command names used by the help index renderer.
+//command names used by the help index renderer.
 export const COMMAND_NAMES = Object.keys(COMMANDS);
