@@ -1,6 +1,11 @@
 ---
 // Bulletuin home route.
+import BulletuinHero from "../../components/bulletuin/BulletuinHero.astro";
+import BulletuinIntro from "../../components/bulletuin/BulletuinIntro.astro";
 import BulletuinLayout from "../../layouts/BulletuinLayout.astro";
 ---
 
-<BulletuinLayout current="home" route="home" layout="split" />
+<BulletuinLayout current="home" route="home" layout="stack">
+  <BulletuinHero />
+  <BulletuinIntro />
+</BulletuinLayout>

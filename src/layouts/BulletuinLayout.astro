@@ -4,6 +4,7 @@
 import BulletuinFooter from "../components/bulletuin/BulletuinFooter.astro";
 import BulletuinNav from "../components/bulletuin/BulletuinNav.astro";
 import BulletuinThemeInit from "../components/bulletuin/BulletuinThemeInit.astro";
+import GlyphBeamsBackdrop from "../components/bulletuin/GlyphBeamsBackdrop.astro";
 import Layout from "./Layout.astro";
 
 interface Props {
@@ -18,6 +19,7 @@ const { current = "home", route, layout = "stack" } = Astro.props;
 <Layout>
   <BulletuinThemeInit slot="head" />
   <main class="BulletuinApp" data-bulletuin-route={route}>
+    <GlyphBeamsBackdrop />
     <BulletuinNav current={current} />
     <section class="BulletuinContentPanel">
       <article class="BulletuinPageContent" data-layout={layout}>
