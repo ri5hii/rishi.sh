@@ -1,8 +1,9 @@
 // Terminal command engine: parses submitted input, dispatches to command
 // handlers and returns structured output records for the session log.
-import { fetchAboutRenderedHtml } from "./about";
+import { fetchAboutRenderedHtml, renderWhoamiHtml } from "./about";
 import { fetchBlogIndexHtml, fetchBlogPostHtml } from "./blog";
 import { COMMANDS } from "./commands";
+import { fetchContactHtml, resolveContactLink } from "./contact";
 import { renderHelpCommand, renderHelpIndex } from "./help";
 import { fetchProjectReadmeHtml, fetchProjectsIndexHtml } from "./projects";
 
@@ -325,24 +326,15 @@ export const executeCommand = async (input: string): Promise<EngineResult> => {
       return commandError(command, "This command does not accept arguments.");
     }
 
-    return {
-      outputMode: "html",
-      output: [
-        '<div class="WhoamiNeo">',
-        '  <div class="WhoamiNeoMeta">',
-        '    <div class="WhoamiNeoTitle">rishi@rishi.sh</div>',
-        '    <div class="WhoamiNeoRule">--------------</div>',
-        '    <div class="WhoamiNeoRow"><span class="WhoamiNeoKey">name</span><span class="WhoamiNeoSep">:</span><span class="WhoamiNeoValue">Hrishikesh Vadla</span></div>',
-        '    <div class="WhoamiNeoRow"><span class="WhoamiNeoKey">focus</span><span class="WhoamiNeoSep">:</span><span class="WhoamiNeoValue">AI/ML + Cybersecurity</span></div>',
-        '    <div class="WhoamiNeoRow"><span class="WhoamiNeoKey">stack</span><span class="WhoamiNeoSep">:</span><span class="WhoamiNeoValue">Python, Rust, Go</span></div>',
-        '    <div class="WhoamiNeoRow"><span class="WhoamiNeoKey">tools</span><span class="WhoamiNeoSep">:</span><span class="WhoamiNeoValue">FastAPI, Docker, AWS</span></div>',
-        '    <div class="WhoamiNeoRow"><span class="WhoamiNeoKey">status</span><span class="WhoamiNeoSep">:</span><span class="WhoamiNeoValue">Building secure intelligent systems</span></div>',
-        '    <div class="WhoamiNeoRow"><span class="WhoamiNeoKey">site</span><span class="WhoamiNeoSep">:</span><span class="WhoamiNeoValue">rishi.sh</span></div>',
-        "  </div>",
-        '  <img class="WhoamiAvatar" src="/image.png" alt="Portrait of myself" width="128" height="128" />',
-        "</div>",
-      ].join(""),
-    };
+    try {
+      return {
+        outputMode: "html",
+        output: renderWhoamiHtml(),
+      };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      return { output: `whoami: ${message}`, error: true };
+    }
   }
 
   // Neofetch command: full split layout or compact text mode.
@@ -423,54 +415,45 @@ export const executeCommand = async (input: string): Promise<EngineResult> => {
       return commandError(command, "This command does not accept arguments.");
     }
 
-    const openGitHub = parsed.flags.has("--github");
-    const openLinkedIn = parsed.flags.has("--linkedin");
-    const openEmail = parsed.flags.has("--email");
+    const destinations = [
+      { flag: "--github", id: "github", label: "GitHub" },
+      { flag: "--linkedin", id: "linkedin", label: "LinkedIn" },
+      { flag: "--email", id: "email", label: "email" },
+    ] as const;
+    const selected = destinations.filter((destination) =>
+      parsed.flags.has(destination.flag),
+    );
 
-    const selectedDestinations = [openGitHub, openLinkedIn, openEmail].filter(
-      Boolean,
-    ).length;
-
-    if (selectedDestinations > 1) {
+    if (selected.length > 1) {
       return commandError(command, "Use only one destination flag at a time.");
     }
 
-    if (openGitHub || openLinkedIn || openEmail) {
-      if (openGitHub) {
-        return {
-          output: "Opening GitHub profile...",
-          openUrl: "https://github.com/ri5hii",
-          openInNewTab: true,
-        };
-      }
-
-      if (openLinkedIn) {
-        return {
-          output: "Opening LinkedIn profile...",
-          openUrl: "https://www.linkedin.com/in/hrishikesh-vadla/",
-          openInNewTab: true,
-        };
+    if (selected.length === 1) {
+      const destination = selected[0];
+      const link = resolveContactLink(destination.id);
+      if (!link) {
+        return commandError(
+          command,
+          `No ${destination.label} link configured.`,
+        );
       }
 
       return {
-        output: "Opening email client...",
-        openUrl: "mailto:rishi.0.4789@gmail.com",
-        openInNewTab: false,
+        output: `Opening ${destination.label}...`,
+        openUrl: link.href,
+        openInNewTab: !link.href.startsWith("mailto:"),
       };
     }
 
-    return {
-      outputMode: "html",
-      output: [
-        "<h2>Contact</h2>",
-        "<p>Let\'s connect:</p>",
-        "<ul>",
-        '<li>Email: <a href="mailto:rishi.0.4789@gmail.com">rishi.0.4789@gmail.com</a></li>',
-        '<li>LinkedIn: <a href="https://www.linkedin.com/in/hrishikesh-vadla/">hrishikesh-vadla</a></li>',
-        '<li>GitHub: <a href="https://github.com/ri5hii">github.com/ri5hii</a></li>',
-        "</ul>",
-      ].join("\n"),
-    };
+    try {
+      return {
+        outputMode: "html",
+        output: await fetchContactHtml(),
+      };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      return { output: `contact: ${message}`, error: true };
+    }
   }
 
   // Resume command: opens the public resume asset in a new tab.

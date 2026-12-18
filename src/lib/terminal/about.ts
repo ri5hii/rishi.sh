@@ -30,6 +30,40 @@ const readAbout = (): AboutSnapshot | null => {
   }
 };
 
+// Renders whoami exactly like the Bulletuin home about block.
+export const renderWhoamiHtml = (): string => {
+  const about = readAbout();
+  if (!about) throw new Error("About content is not available.");
+
+  const metaRows = about.meta
+    .map(
+      (row) =>
+        `<div class="IntroMetaRow"><dt>${escapeHtml(row.label)}</dt><dd>${escapeHtml(row.value)}</dd></div>`,
+    )
+    .join("\n");
+
+  const links = about.links
+    .map(
+      (link, index) =>
+        `${index > 0 ? " · " : ""}<a href="${escapeHtml(link.href)}">${escapeHtml(link.label)}</a>`,
+    )
+    .join("");
+
+  return [
+    '<h2 class="SectionRule"><span>about</span></h2>',
+    `<p class="IntroText">${escapeHtml(about.summary)}</p>`,
+    '<hr class="IntroRule" />',
+    '<dl class="IntroMeta">',
+    metaRows,
+    links
+      ? `<div class="IntroMetaRow"><dt>elsewhere</dt><dd>${links}</dd></div>`
+      : "",
+    "</dl>",
+  ]
+    .filter(Boolean)
+    .join("\n");
+};
+
 // Builds the about output shown by the terminal command.
 export const fetchAboutRenderedHtml = async (): Promise<string> => {
   const about = readAbout();
