@@ -10,7 +10,7 @@ import Layout from "./Layout.astro";
 interface Props {
   current?: "home" | "projects" | "blog" | "resources" | "about" | "contact";
   route: string;
-  layout?: "stack" | "grid" | "split" | "narrow";
+  layout?: "stack" | "grid" | "narrow";
 }
 
 const { current = "home", route, layout = "stack" } = Astro.props;

@@ -1,6 +1,43 @@
 ---
-// Bulletuin contact route.
+// Bulletuin contact route: shared contact record rendered as cards.
+import Card from "../../components/bulletuin/Card.astro";
 import BulletuinLayout from "../../layouts/BulletuinLayout.astro";
+import { getContact } from "../../lib/content/contactRecords";
+
+const contact = await getContact();
 ---
 
-<BulletuinLayout current="contact" route="contact" layout="narrow" />
+<BulletuinLayout current="contact" route="contact" layout="narrow">
+  {
+    contact ? (
+      <Fragment>
+        <Card title={contact.headline}>
+          <p>{contact.summary}</p>
+          <dl class="IntroMeta">
+            {contact.links.map((link) => (
+              <div class="IntroMetaRow">
+                <dt>{link.label}</dt>
+                <dd>
+                  <a href={link.href}>{link.value}</a>
+                </dd>
+              </div>
+            ))}
+            {contact.meta.map((row) => (
+              <div class="IntroMetaRow">
+                <dt>{row.label}</dt>
+                <dd>{row.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </Card>
+        {contact.sections.map((section) => (
+          <Card title={section.title}>
+            <Fragment set:html={section.html} />
+          </Card>
+        ))}
+      </Fragment>
+    ) : (
+      <p class="ProjectEmpty">No contact content yet.</p>
+    )
+  }
+</BulletuinLayout>

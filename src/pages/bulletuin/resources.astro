@@ -10,7 +10,7 @@ const groups = await getResourceGroups();
 <BulletuinLayout current="resources" route="resources" layout="grid">
   {
     groups.map((group) => (
-      <Card title={group.label} variant="info">
+      <Card title={group.label}>
         <ul class="ResourceList">
           {group.links.map((link) => (
             <li class="ResourceItem">

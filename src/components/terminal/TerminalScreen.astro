@@ -1,18 +1,18 @@
 ---
 // Terminal window: boot log, session output and prompt, plus the client runtime
 // that executes commands and handles input UX.
-import { readFileSync } from "node:fs";
 import { getAbout } from "../../lib/content/aboutRecords";
+import { getContact } from "../../lib/content/contactRecords";
 import { getProjects } from "../../lib/content/projectRecords";
+import blogPosts from "../../../public/content/blog/index.json";
 
 const about = await getAbout();
 const aboutJson = JSON.stringify(about).replace(/</g, "\\u003c");
+const contact = await getContact();
+const contactJson = JSON.stringify(contact).replace(/</g, "\\u003c");
 const projects = await getProjects();
 const projectsJson = JSON.stringify(projects).replace(/</g, "\\u003c");
-const blogJson = readFileSync("public/content/blog/index.json", "utf8").replace(
-  /</g,
-  "\\u003c",
-);
+const blogJson = JSON.stringify(blogPosts).replace(/</g, "\\u003c");
 ---
 
 <section class="Terminal">
@@ -98,6 +98,13 @@ const blogJson = readFileSync("public/content/blog/index.json", "utf8").replace(
         id="content-about"
         is:inline
         set:html={aboutJson}
+      />
+
+      <script
+        type="application/json"
+        id="content-contact"
+        is:inline
+        set:html={contactJson}
       />
 
       <script
@@ -274,8 +281,11 @@ const blogJson = readFileSync("public/content/blog/index.json", "utf8").replace(
             "blockquote",
             "br",
             "code",
+            "dd",
             "details",
             "div",
+            "dl",
+            "dt",
             "em",
             "h1",
             "h2",

@@ -25,7 +25,6 @@ type RepoSummary = {
 
 // Project detail shape serialized into the page by TerminalScreen.astro.
 type ProjectSnapshot = {
-  slug: string;
   name: string;
   repo: string;
   url: string;
