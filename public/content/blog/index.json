@@ -1,0 +1,27 @@
+[
+  {
+    "id": 1,
+    "slug": "terminal-output-evolution",
+    "title": "Terminal Output Evolution",
+    "publishedAt": "2026-04-12",
+    "summary": "How output rendering evolved from plain text to structured command views.",
+    "preface": "# Terminal Output Evolution\nThis log captures how the command output layer was made more readable and mobile-safe.\n\nContext:\n- Command blocks were functionally correct but visually dense\n- Markdown rendering lacked strong hierarchy\n- Mobile readability dropped sharply with long outputs",
+    "process": [
+      "Audit every command output mode and identify where text/html switched",
+      "Add command-specific output structures (whoami, neofetch)",
+      "Introduce responsive behavior for mixed-width content",
+      "Move toward local content ownership for predictable output visuals"
+    ],
+    "outcomes": [
+      "Reduced dependency on external markdown rendering",
+      "Better consistency between desktop and mobile output layouts",
+      "Faster iteration on copy and visual hierarchy"
+    ],
+    "links": [
+      {
+        "label": "Project Context",
+        "href": "https://github.com/ri5hii/rishi.sh"
+      }
+    ]
+  }
+]
