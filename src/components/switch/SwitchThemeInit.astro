@@ -1,0 +1,15 @@
+---
+import { THEMES, THEME_STORAGE_KEY } from "../../lib/switch/themes";
+
+const themeIds = THEMES.map((theme) => theme.id);
+---
+
+<script is:inline define:vars={{ THEME_STORAGE_KEY, themeIds }}>
+  // Restore the saved switch theme before first paint to avoid a palette flash.
+  try {
+    const theme = localStorage.getItem(THEME_STORAGE_KEY);
+    if (themeIds.includes(theme)) {
+      document.documentElement.dataset.switchTheme = theme;
+    }
+  } catch {}
+</script>
