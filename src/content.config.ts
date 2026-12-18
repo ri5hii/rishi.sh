@@ -26,6 +26,28 @@ const about = defineCollection({
   }),
 });
 
+// Contact links shared by the terminal command and the Bulletuin contact page.
+const contact = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./public/content/contact" }),
+  schema: z.object({
+    headline: z.string(),
+    summary: z.string(),
+    links: z
+      .array(
+        z.object({
+          id: z.string(),
+          label: z.string(),
+          value: z.string(),
+          href: z.string(),
+        }),
+      )
+      .default([]),
+    meta: z
+      .array(z.object({ label: z.string(), value: z.string() }))
+      .default([]),
+  }),
+});
+
 // Grouped external links shown on the Bulletuin resources page.
 const resources = defineCollection({
   loader: glob({ pattern: "**/*.json", base: "./public/content/resources" }),
@@ -62,4 +84,4 @@ const projects = defineCollection({
   }),
 });
 
-export const collections = { about, projects, resources };
+export const collections = { about, contact, projects, resources };

@@ -21,7 +21,6 @@
     --selection: #56705a;
 
     /* Derived color variants. */
-    --main-color-40: color-mix(in srgb, var(--main-color) 40%, transparent);
     --main-color-20: color-mix(in srgb, var(--main-color) 20%, transparent);
     --border-dim: color-mix(in srgb, var(--main-color) 50%, transparent);
 
@@ -36,7 +35,6 @@
 
     /* Semantic colors. */
     --warning-color: #f05656;
-    --info-color: #ffffff;
     --success-color: #b7f15f;
   }
 
@@ -353,15 +351,6 @@
     max-width: 44rem;
   }
 
-  /* Two-column layout for the home page on wide screens. */
-  @media (min-width: 900px) {
-    .BulletuinPageContent[data-layout="split"] {
-      display: grid;
-      grid-template-columns: 2fr 1fr;
-      align-content: start;
-    }
-  }
-
   /* Mobile compaction. */
   @media (max-width: 640px) {
     .BulletuinApp {
@@ -492,12 +481,6 @@
     text-transform: uppercase;
   }
 
-  .BulletuinApp .CardMeta {
-    font-size: clamp(0.66rem, 0.95vw, 0.76rem);
-    white-space: nowrap;
-    opacity: 0.8;
-  }
-
   .BulletuinApp .CardBody {
     padding: clamp(0.55rem, 1.4vw, 0.9rem);
     font-size: clamp(0.74rem, 1.1vw, 0.86rem);
@@ -573,43 +556,6 @@
   /* Full-row card inside a grid layout. */
   .BulletuinApp .Card--span {
     grid-column: 1 / -1;
-  }
-
-  /* Collapsible section block. */
-  .BulletuinApp .Section {
-    border: 1px solid var(--main-color);
-    background: rgba(var(--bg-color), 0.2);
-  }
-
-  .BulletuinApp .SectionSummary {
-    cursor: pointer;
-    user-select: none;
-    padding: 0.28rem 0.55rem;
-    background: linear-gradient(
-      90deg,
-      transparent -10%,
-      rgba(var(--bg-color), 0.4) 65%
-    );
-  }
-
-  .BulletuinApp .SectionSummary:hover {
-    background: var(--main-color);
-    color: rgba(var(--bg-color), 0.95);
-  }
-
-  .BulletuinApp .SectionTitle {
-    display: inline;
-    margin: 0;
-    font-size: clamp(0.76rem, 1.15vw, 0.9rem);
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-
-  .BulletuinApp .SectionBody {
-    padding: clamp(0.55rem, 1.4vw, 0.9rem);
-    font-size: clamp(0.74rem, 1.1vw, 0.86rem);
-    line-height: 1.55;
   }
 
   /* Inline tag chip row. */

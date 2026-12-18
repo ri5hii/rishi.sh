@@ -523,6 +523,61 @@
     padding-left: 1.15rem;
   }
 
+  /* About block rendered by whoami, mirroring Bulletuin's intro. */
+  .SessionOutputRich .SectionRule {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 45%;
+    margin: 0 0 0.6rem;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.8;
+  }
+
+  .SessionOutputRich .SectionRule::before,
+  .SessionOutputRich .SectionRule::after {
+    content: "";
+    flex: 1;
+    border-top: 1px dashed rgba(223, 226, 235, 0.3);
+  }
+
+  .SessionOutputRich .IntroText {
+    margin: 0 0 0.6rem;
+    white-space: pre-line;
+  }
+
+  .SessionOutputRich .IntroRule {
+    width: 45%;
+    margin: 0 0 0.6rem;
+    border: 0;
+    border-top: 1px dashed rgba(223, 226, 235, 0.3);
+  }
+
+  .SessionOutputRich .IntroMeta {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.25rem 0.75rem;
+    align-items: baseline;
+    margin: 0;
+  }
+
+  .SessionOutputRich .IntroMetaRow {
+    display: contents;
+  }
+
+  .SessionOutputRich .IntroMeta dt {
+    color: #a2c9ff;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .SessionOutputRich .IntroMeta dd {
+    margin: 0;
+    color: rgba(223, 226, 235, 0.85);
+  }
+
   /* Rich-output code surfaces for inline and block code. */
   .SessionOutputRich pre,
   .SessionOutputRich code {

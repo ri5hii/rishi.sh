@@ -1,6 +1,6 @@
 ---
 # Reference example for public/content/about/index.md.
-# Frontmatter fields feed the identity card and the Bulletuin home intro.
+# Frontmatter fields feed the identity card, the Bulletuin home intro and whoami.
 headline: "Backend Engineer | Systems Designer"
 summary: >-
   One or two sentences shown as the card summary. Keep it plain text; the
