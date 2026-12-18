@@ -1,43 +1,70 @@
-// Terminal about command: loads and caches the local about sheet.
-const ABOUT_SHEET_PATH = "/content/about/about.html";
+// Terminal about command: renders the shared about record into the terminal's
+// themed content sheet.
 
-// In-memory cache for locally rendered about output.
-let aboutHtmlCache: string | null = null;
-
-// Resolves a public asset path for browser runtime and local Bun file runtime.
-const resolvePublicFetchUrl = (publicPath: string) => {
-  const normalized = publicPath.startsWith("/") ? publicPath : `/${publicPath}`;
-
-  if (typeof window !== "undefined") {
-    return normalized;
-  }
-
-  const withoutLeadingSlash = normalized.replace(/^\/+/, "");
-  return new URL(
-    `../../public/${withoutLeadingSlash}`,
-    import.meta.url,
-  ).toString();
+type AboutSnapshot = {
+  headline: string;
+  summary: string;
+  meta: Array<{ label: string; value: string }>;
+  links: Array<{ label: string; href: string }>;
+  sections: Array<{ title: string; html: string }>;
 };
 
-// Loads and caches about output from a local public HTML sheet.
+// Escapes text before it is embedded in HTML.
+const escapeHtml = (value: string) =>
+  value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+
+// Reads the about record embedded on the page.
+const readAbout = (): AboutSnapshot | null => {
+  const node = document.getElementById("content-about");
+  if (!node?.textContent) return null;
+
+  try {
+    return JSON.parse(node.textContent) as AboutSnapshot | null;
+  } catch {
+    return null;
+  }
+};
+
+// Builds the about output shown by the terminal command.
 export const fetchAboutRenderedHtml = async (): Promise<string> => {
-  if (aboutHtmlCache) return aboutHtmlCache;
+  const about = readAbout();
+  if (!about) throw new Error("About content is not available.");
 
-  const response = await fetch(resolvePublicFetchUrl(ABOUT_SHEET_PATH), {
-    headers: {
-      Accept: "text/html, text/plain",
-    },
-  });
+  const metaLines = about.meta
+    .map((row) => `${row.label}: ${row.value}`)
+    .join("\n");
 
-  if (!response.ok) {
-    throw new Error(`Unable to load about sheet (${response.status}).`);
+  const cards = about.sections.map(
+    (section) => `    <div class="MarkdownCard">
+      <h3 class="MarkdownCardTitle">${escapeHtml(section.title)}</h3>
+      ${section.html}
+    </div>`,
+  );
+
+  if (about.links.length) {
+    const items = about.links
+      .map(
+        (link) =>
+          `<li><a href="${escapeHtml(link.href)}">${escapeHtml(link.label)}</a></li>`,
+      )
+      .join("\n");
+    cards.push(`    <div class="MarkdownCard">
+      <h3 class="MarkdownCardTitle">Links</h3>
+      <ul>${items}</ul>
+    </div>`);
   }
 
-  const html = await response.text();
-  if (!html.trim()) {
-    throw new Error("About sheet is empty.");
-  }
-
-  aboutHtmlCache = html;
-  return html;
+  return [
+    '<div class="ContentSheet ContentSheet--project">',
+    `  <pre class="ContentPre">\n${escapeHtml(about.headline)}\n\n${escapeHtml(about.summary).trim()}${metaLines ? `\n\n${escapeHtml(metaLines)}` : ""}\n  </pre>`,
+    '  <div class="MarkdownCards">',
+    cards.join("\n"),
+    "  </div>",
+    "</div>",
+  ].join("\n");
 };

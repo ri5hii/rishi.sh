@@ -101,7 +101,7 @@ const renderProjectDetailHtml = (project: ProjectSnapshot): string => {
   const sections = project.sections
     .map(
       (section) => `  <section class="ProjectSection">
-    <h3 class="ProjectSectionTitle">${section.title}</h3>
+    <h3 class="ProjectSectionTitle">${escapeHtml(section.title)}</h3>
     ${section.html}
   </section>`,
     )

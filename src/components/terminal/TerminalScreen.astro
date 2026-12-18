@@ -2,8 +2,11 @@
 // Terminal window: boot log, session output and prompt, plus the client runtime
 // that executes commands and handles input UX.
 import { readFileSync } from "node:fs";
+import { getAbout } from "../../lib/content/aboutRecords";
 import { getProjects } from "../../lib/content/projectRecords";
 
+const about = await getAbout();
+const aboutJson = JSON.stringify(about).replace(/</g, "\\u003c");
 const projects = await getProjects();
 const projectsJson = JSON.stringify(projects).replace(/</g, "\\u003c");
 const blogJson = readFileSync("public/content/blog/index.json", "utf8").replace(
@@ -89,6 +92,13 @@ const blogJson = readFileSync("public/content/blog/index.json", "utf8").replace(
       </div>
 
       <div id="session-log" class="TerminalLog TerminalLog--session"></div>
+
+      <script
+        type="application/json"
+        id="content-about"
+        is:inline
+        set:html={aboutJson}
+      />
 
       <script
         type="application/json"
