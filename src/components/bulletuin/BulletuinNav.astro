@@ -1,0 +1,53 @@
+---
+// Bulletuin top navigation: route tabs, theme picker and terminal mode toggle.
+import ThemeSelector from "./ThemeSelector.astro";
+
+interface Props {
+  current?: "home" | "projects" | "blog" | "resources" | "about" | "contact";
+}
+
+const { current = "home" } = Astro.props;
+
+const navItems = [
+  { key: "home", label: "Home", href: "/bulletuin" },
+  { key: "projects", label: "Projects", href: "/bulletuin/projects" },
+  { key: "blog", label: "Blog", href: "/bulletuin/blog" },
+  { key: "resources", label: "Resources", href: "/bulletuin/resources" },
+  { key: "about", label: "About", href: "/bulletuin/about" },
+  { key: "contact", label: "Contact", href: "/bulletuin/contact" },
+] as const;
+---
+
+<header class="Header">
+  <div class="HeaderInner">
+    <nav class="NavBar" aria-label="Bulletuin navigation">
+      {
+        navItems.map((item) => {
+          const isActive = item.key === current;
+          return (
+            <a
+              href={item.href}
+              class:list={{ NavLink: true, "is-active": isActive }}
+              aria-current={isActive ? "page" : undefined}
+            >
+              {item.label}
+            </a>
+          );
+        })
+      }
+    </nav>
+
+    <ThemeSelector />
+
+    <a
+      class="Button Button--bulletuin"
+      href="/"
+      aria-label="Switch to terminal mode"
+    >
+      <span class="material-symbols-outlined ButtonIndicator"
+        >settings_input_component</span
+      >
+      <span class="ButtonText">Terminal</span>
+    </a>
+  </div>
+</header>

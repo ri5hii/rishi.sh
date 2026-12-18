@@ -1,0 +1,35 @@
+---
+// Bulletuin mode shell: navbar, scrollable content region and footer, plus the
+// pre-paint theme bootstrap.
+import BulletuinFooter from "../components/bulletuin/BulletuinFooter.astro";
+import BulletuinNav from "../components/bulletuin/BulletuinNav.astro";
+import BulletuinThemeInit from "../components/bulletuin/BulletuinThemeInit.astro";
+import Layout from "./Layout.astro";
+
+interface Props {
+  current?: "home" | "projects" | "blog" | "resources" | "about" | "contact";
+  route: string;
+  layout?: "stack" | "grid" | "split" | "narrow";
+}
+
+const { current = "home", route, layout = "stack" } = Astro.props;
+---
+
+<Layout>
+  <BulletuinThemeInit slot="head" />
+  <main class="BulletuinApp" data-bulletuin-route={route}>
+    <BulletuinNav current={current} />
+    <section class="BulletuinContentPanel">
+      <article class="BulletuinPageContent" data-layout={layout}>
+        <slot />
+      </article>
+    </section>
+    <BulletuinFooter />
+  </main>
+</Layout>
+
+<script>
+  import { initFooterAutoHide } from "../lib/bulletuin/footer";
+
+  initFooterAutoHide();
+</script>

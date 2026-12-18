@@ -1,0 +1,13 @@
+---
+// Inline tag chip with an optional status variant.
+interface Props {
+  label: string;
+  variant?: "default" | "active" | "inactive" | "oss";
+}
+
+const { label, variant = "default" } = Astro.props;
+---
+
+<span class:list={{ Tag: true, [`Tag--${variant}`]: variant !== "default" }}>
+  {label}
+</span>
