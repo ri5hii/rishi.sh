@@ -1,51 +1,32 @@
-// Bulletuin footer behavior: collapses the footer while the content panel is
-// scrolled down and restores it on scroll up, at the edges, or on focus.
+// Bulletuin footer telemetry: keeps the status readouts current.
 
-// Scroll distance before the footer is allowed to hide.
-const HIDE_AFTER = 48;
-// Minimum scroll delta that counts as a direction change.
-const DIRECTION_DELTA = 4;
-// Distance from either scroll edge where the footer always stays visible.
-const EDGE_ZONE = 16;
-
-// Collapses the footer while reading and restores it on scroll up, at the
-// edges, or when something inside it receives focus.
-export function initFooterAutoHide(): void {
-  const app = document.querySelector<HTMLElement>(".BulletuinApp");
-  const panel = document.querySelector<HTMLElement>(".BulletuinContentPanel");
+// Updates the theme, viewport and clock segments of the footer.
+export function initFooterTelemetry(): void {
   const footer = document.querySelector<HTMLElement>(".BulletuinFooterRow");
-  if (!app || !panel || !footer) return;
+  if (!footer) return;
 
-  let lastY = panel.scrollTop;
+  const themeNode = footer.querySelector<HTMLElement>("[data-footer-theme]");
+  const viewportNode = footer.querySelector<HTMLElement>(
+    "[data-footer-viewport]",
+  );
+  const clockNode = footer.querySelector<HTMLElement>("[data-footer-clock]");
 
-  const setHidden = (hidden: boolean) => {
-    if (app.classList.contains("is-footer-hidden") === hidden) return;
-    app.classList.toggle("is-footer-hidden", hidden);
-    footer.inert = hidden;
-  };
-
-  // Decide visibility from scroll direction, keeping the edges always visible.
   const update = () => {
-    const y = panel.scrollTop;
-    const max = panel.scrollHeight - panel.clientHeight;
-    const delta = y - lastY;
-
-    if (panel.scrollHeight <= panel.clientHeight) {
-      setHidden(false);
-    } else if (y <= EDGE_ZONE || y >= max - EDGE_ZONE) {
-      setHidden(false);
-    } else if (delta > DIRECTION_DELTA && y > HIDE_AFTER) {
-      setHidden(true);
-    } else if (delta < -DIRECTION_DELTA) {
-      setHidden(false);
+    if (themeNode) {
+      themeNode.textContent =
+        document.documentElement.dataset.bulletuinTheme ?? "deepsea";
     }
-
-    lastY = y;
+    if (viewportNode) {
+      viewportNode.textContent = `${window.innerWidth}×${window.innerHeight}`;
+    }
+    if (clockNode) {
+      clockNode.textContent = new Date().toLocaleTimeString("en-GB", {
+        hour12: false,
+      });
+    }
   };
-
-  panel.addEventListener("scroll", update, { passive: true });
-  window.addEventListener("resize", update, { passive: true });
-  footer.addEventListener("focusin", () => setHidden(false));
 
   update();
+  window.setInterval(update, 1000);
+  window.addEventListener("resize", update, { passive: true });
 }
