@@ -11,15 +11,21 @@
     "preview": "astro preview",
     "astro": "astro",
     "check": "bun check && astro check",
+    "content:git": "bun scripts/contentGitCli.ts",
+    "content:edit": "bun scripts/content.ts edit",
+    "content:sync": "bun scripts/content.ts sync",
+    "content:check": "bun scripts/content.ts check",
+    "test": "bun test",
     "tw": "bunx @tailwindcss/cli -i ./src/styles/global.css -o ./dist/styles.css"
   },
   "dependencies": {
     "@astrojs/check": "0.9.12",
     "@tailwindcss/vite": "^4.3.5",
-    "@xterm/addon-fit": "^0.11.0",
-    "@xterm/xterm": "^6.0.0",
     "astro": "7.5.2",
     "tailwindcss": "^4.3.5",
     "typescript": "6"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0"
   }
 }
