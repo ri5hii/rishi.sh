@@ -23,11 +23,10 @@ pnpm-debug.log*
 # jetbrains setting folder
 .idea/
 
-richardapps-web/
-
 design.md
 progress-direction.md
 redundancy-report.md
 bulletuin-directions.md
 
-Hometemplate.html
+.content/
+.vercel/
