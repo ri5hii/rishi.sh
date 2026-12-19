@@ -4,7 +4,13 @@
 import { getAbout } from "../../lib/content/aboutRecords";
 import { getContact } from "../../lib/content/contactRecords";
 import { getProjects } from "../../lib/content/projectRecords";
-import blogPosts from "../../content/blog/index.json";
+
+// Optional so the site still builds when no content checkout is present.
+const blogModules = import.meta.glob("../../content/blog/index.json", {
+  eager: true,
+  import: "default",
+});
+const blogPosts = Object.values(blogModules)[0] ?? [];
 
 const about = await getAbout();
 const aboutJson = JSON.stringify(about).replace(/</g, "\\u003c");
