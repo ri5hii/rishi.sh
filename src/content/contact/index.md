@@ -18,6 +18,3 @@ links:
     href: https://www.linkedin.com/in/hrishikesh-vadla/
 ---
 
-## Credentials
-
-- Resume: <a href="/resume.pdf" target="_blank" rel="noreferrer">resume.pdf</a>
