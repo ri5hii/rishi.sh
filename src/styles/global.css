@@ -4,6 +4,7 @@
   (terminal) and bulletuin.css (Bulletuin).
 */
 @import "tailwindcss";
+@import "./themes.css";
 @layer base {
   /* Document-level color scheme hint for native form controls and UA styling. */
   :root {

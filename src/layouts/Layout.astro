@@ -2,6 +2,7 @@
 // Shared document shell: head metadata, fonts, global stylesheet and the
 // optional head slot used by mode-specific bootstrap scripts.
 import appleTouchIcon from "../assets/icons/apple-touch-icon.png?url&no-inline";
+import ThemeInit from "../components/ThemeInit.astro";
 import faviconIco from "../assets/icons/favicon.ico?url&no-inline";
 import faviconSvg from "../assets/icons/favicon.svg?url&no-inline";
 import "../styles/global.css";
@@ -32,6 +33,7 @@ import "../styles/global.css";
       rel="stylesheet"
     />
 
+    <ThemeInit />
     <slot name="head" />
   </head>
   <body>

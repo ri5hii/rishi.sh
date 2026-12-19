@@ -9,6 +9,8 @@ import { fetchContactHtml, resolveContactLink } from "./contact";
 const RESUME_URL = new URL("../../assets/resume.pdf", import.meta.url).href;
 import { renderHelpCommand, renderHelpIndex } from "./help";
 import { fetchProjectReadmeHtml, fetchProjectsIndexHtml } from "./projects";
+import { applyTheme, getActiveThemeId } from "../shared/theme";
+import { THEMES, isThemeId } from "../shared/themes";
 
 // Output formats supported by the terminal renderer.
 export type OutputMode = "text" | "html";
@@ -233,6 +235,46 @@ export const executeCommand = async (input: string): Promise<EngineResult> => {
       return commandError(command, "This command does not accept arguments.");
     }
     return { output: "", clear: true };
+  }
+
+  // Theme command: list palettes or apply one.
+  if (command === "theme") {
+    const parsed = parseCommandArgs(command, args);
+    if ("error" in parsed) return parsed;
+
+    if (parsed.positionals.length > 1) {
+      return commandError(command, "Expected at most one theme name.");
+    }
+
+    const requested = parsed.positionals[0];
+    if (!requested) {
+      const active = getActiveThemeId();
+      const items = THEMES.map((theme) =>
+        theme.id === active
+          ? `<li><strong>&gt; ${theme.id} &lt;</strong></li>`
+          : `<li>${theme.id}</li>`,
+      ).join("\n");
+
+      return {
+        outputMode: "html",
+        output: [
+          "<h2>Themes</h2>",
+          "<p>Apply one with <code>theme &lt;name&gt;</code>.</p>",
+          `<ul>${items}</ul>`,
+        ].join("\n"),
+      };
+    }
+
+    const themeId = requested.trim().toLowerCase();
+    if (!isThemeId(themeId)) {
+      return commandError(
+        command,
+        `Unknown theme: ${requested}. Try: ${THEMES.map((theme) => theme.id).join(", ")}.`,
+      );
+    }
+
+    applyTheme(themeId);
+    return { output: `Theme applied: ${themeId}` };
   }
 
   // About command: renders GitHub profile README.
