@@ -1,0 +1,47 @@
+name: deploy
+
+on:
+  push:
+    branches: [content]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Overlay content branch
+        run: bash scripts/overlay-content.sh
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Check
+        run: bunx astro check
+
+      - name: Pull Vercel environment
+        run: bunx vercel pull --yes --environment=production
+
+      - name: Build for Vercel
+        run: bunx vercel build --prod
+
+      - name: Deploy prebuilt
+        run: bunx vercel deploy --prebuilt --prod

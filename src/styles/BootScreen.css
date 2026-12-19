@@ -19,6 +19,8 @@
     background: var(--term-bg);
     color: var(--term-text);
     @apply min-h-screen flex flex-col;
+    position: relative;
+    isolation: isolate;
     min-height: 100svh;
     min-height: 100dvh;
     padding-bottom: calc(var(--promptbar-height) + env(safe-area-inset-bottom));
@@ -26,7 +28,7 @@
 
   /* BootScreen.astro: top header container (<header class="Header">). */
   .Header {
-    @apply w-full bg-[var(--term-bg)] z-50;
+    @apply w-full z-50;
     @apply flex flex-col items-center;
     position: relative;
     padding-inline: calc(clamp(0.5rem, 1.3vw, 0.9rem) + 1px);
