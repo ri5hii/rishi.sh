@@ -64,6 +64,13 @@ export const COMMANDS: Record<string, CommandDefinition> = {
     examples: ["resume"],
     flags: [],
   },
+  theme: {
+    name: "theme",
+    description: "List themes or apply one by name.",
+    usage: ["theme", "theme <name>"],
+    examples: ["theme", "theme gruvbox"],
+    flags: [],
+  },
   contact: {
     name: "contact",
     description: "Show contact and social links.",
