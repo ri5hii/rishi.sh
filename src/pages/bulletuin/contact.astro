@@ -22,12 +22,14 @@ const contact = await getContact();
                 </dd>
               </div>
             ))}
-            <div class="IntroMetaRow">
-              <dt>resume</dt>
-              <dd>
-                <a href={contact.resumeUrl}>resume.pdf</a>
-              </dd>
-            </div>
+            {contact.resumeUrl && (
+              <div class="IntroMetaRow">
+                <dt>resume</dt>
+                <dd>
+                  <a href={contact.resumeUrl}>resume.pdf</a>
+                </dd>
+              </div>
+            )}
             {contact.meta.map((row) => (
               <div class="IntroMetaRow">
                 <dt>{row.label}</dt>
