@@ -1,0 +1,21 @@
+{
+  "label": "Web",
+  "order": 1,
+  "links": [
+    {
+      "label": "MDN Web Docs",
+      "href": "https://developer.mozilla.org/",
+      "note": "HTML, CSS and JavaScript reference"
+    },
+    {
+      "label": "web.dev",
+      "href": "https://web.dev/",
+      "note": "Modern web platform guidance"
+    },
+    {
+      "label": "Can I use",
+      "href": "https://caniuse.com/",
+      "note": "Browser support tables"
+    }
+  ]
+}
