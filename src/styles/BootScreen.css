@@ -503,41 +503,137 @@
     margin: 0.2rem 0;
   }
 
-  /* Local project detail, mirroring Bulletuin's section structure. */
-  .SessionOutputRich .ProjectDetailTitle {
-    margin: 0 0 0.35rem;
+  /* Local project detail: Bulletuin's card rules in terminal styling. */
+  .SessionOutputRich .ProjectDetail {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
   }
 
-  .SessionOutputRich .ProjectMeta {
-    margin: 0 0 0.6rem;
-    color: rgba(223, 226, 235, 0.65);
-    font-size: 0.92em;
+  /* Identity block: intro beside repo, tags and links. */
+  .SessionOutputRich .ProjectIdentity {
+    padding: 0.65rem 0.75rem;
+    border: 1px solid rgba(223, 226, 235, 0.16);
+    background: rgba(24, 28, 34, 0.35);
   }
 
-  .SessionOutputRich .ProjectIntro {
-    margin: 0 0 0.8rem;
-    white-space: pre-line;
-  }
-
-  .SessionOutputRich .ProjectSection {
-    margin-top: 0.8rem;
-    padding-left: 0.6rem;
-    border-left: 1px solid rgba(223, 226, 235, 0.15);
-  }
-
-  .SessionOutputRich .ProjectSectionTitle {
-    margin: 0 0 0.35rem;
-    color: #a2c9ff;
+  .SessionOutputRich .ProjectIdentityTitle {
+    margin: 0 0 0.5rem;
+    padding-bottom: 0.3rem;
+    border-bottom: 1px dotted rgba(223, 226, 235, 0.25);
     font-size: 1em;
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
   }
 
-  .SessionOutputRich .ProjectSection ul,
-  .SessionOutputRich .ProjectSection ol {
-    margin: 0.25rem 0;
-    padding-left: 1.15rem;
+  .SessionOutputRich .ProjectIdentityBody {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  @container (min-width: 40rem) {
+    .SessionOutputRich .ProjectIdentityBody {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    }
+  }
+
+  .SessionOutputRich .ProjectIntro {
+    max-width: 60ch;
+    margin: 0;
+    white-space: pre-line;
+  }
+
+  /* Shared key/value metadata grid. */
+  .SessionOutputRich .ProjectMetaGrid {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.2rem 0.6rem;
+    align-items: baseline;
+    margin: 0;
+    font-size: 0.92em;
+  }
+
+  .SessionOutputRich .ProjectMetaRow {
+    display: contents;
+  }
+
+  .SessionOutputRich .ProjectMetaGrid dt {
+    color: #a2c9ff;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .SessionOutputRich .ProjectMetaGrid dd {
+    margin: 0;
+  }
+
+  /* Project tag chip. */
+  .SessionOutputRich .ProjectTag {
+    display: inline-block;
+    margin: 0 0.3rem 0.25rem 0;
+    padding: 0.05rem 0.35rem;
+    border: 1px solid rgba(162, 201, 255, 0.45);
+    color: #a2c9ff;
+    font-size: 0.85em;
+    text-transform: uppercase;
+  }
+
+  /* Section cards: one column on narrow output, two at most. */
+  .SessionOutputRich .ProjectSectionGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  @container (min-width: 48rem) {
+    .SessionOutputRich .ProjectSectionGrid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .SessionOutputRich .ProjectCard {
+    container-type: inline-size;
+    min-width: 0;
+    padding: 0.55rem 0.65rem;
+    border: 1px solid rgba(223, 226, 235, 0.16);
+    background: rgba(24, 28, 34, 0.35);
+  }
+
+  .SessionOutputRich .ProjectCard--span {
+    grid-column: 1 / -1;
+  }
+
+  .SessionOutputRich .ProjectCardTitle {
+    margin: 0 0 0.45rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 1px dotted rgba(223, 226, 235, 0.25);
+    color: #a2c9ff;
+    font-size: 0.95em;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .SessionOutputRich .ProjectCardBody {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  @container (min-width: 40rem) {
+    .SessionOutputRich .ProjectCardBody--twoColumn {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .SessionOutputRich .ProjectCardColumn {
+    min-width: 0;
+    max-width: 60ch;
+  }
+
+  .SessionOutputRich .ProjectCardColumn > :first-child {
+    margin-top: 0;
   }
 
   /* About block rendered by whoami, mirroring Bulletuin's intro. */
