@@ -1,0 +1,68 @@
+/*
+  Shared theme palettes. Each mode maps these tokens to its own surfaces and
+  consumes them through [data-theme] on the document root.
+*/
+:root {
+  --main-color: #cbe9d1;
+  --accent-color: #cbe9d1;
+  --bg-color: 9, 95, 92;
+  --selection: #56705a;
+  --surface-opacity: 0.55;
+}
+
+/* Deepsea (default). */
+:root[data-theme="deepsea"] {
+  --main-color: #cbe9d1;
+  --accent-color: #cbe9d1;
+  --bg-color: 9, 95, 92;
+  --selection: #56705a;
+  --surface-opacity: 0.18;
+}
+
+/* Gruvbox (sourced from opencode). */
+:root[data-theme="gruvbox"] {
+  --main-color: #ebdbb2;
+  --accent-color: #83a598;
+  --bg-color: 40, 40, 40;
+  --selection: #504945;
+}
+
+/* Dracula (sourced from opencode). */
+:root[data-theme="dracula"] {
+  --main-color: #f8f8f2;
+  --accent-color: #bd93f9;
+  --bg-color: 40, 42, 54;
+  --selection: #44475a;
+}
+
+/* Tokyo Night (sourced from opencode). */
+:root[data-theme="tokyonight"] {
+  --main-color: #c8d3f5;
+  --accent-color: #82aaff;
+  --bg-color: 26, 27, 38;
+  --selection: #222436;
+}
+
+/* Everforest (sourced from opencode). */
+:root[data-theme="everforest"] {
+  --main-color: #d3c6aa;
+  --accent-color: #a7c080;
+  --bg-color: 45, 53, 59;
+  --selection: #343f44;
+}
+
+/* Matrix (sourced from opencode). */
+:root[data-theme="matrix"] {
+  --main-color: #62ff94;
+  --accent-color: #2eff6a;
+  --bg-color: 10, 14, 10;
+  --selection: #141c12;
+}
+
+/* Acid Lime (sourced from ghostty). */
+:root[data-theme="acid-lime"] {
+  --main-color: #d4efbc;
+  --accent-color: #97e63c;
+  --bg-color: 8, 12, 5;
+  --selection: #1b2a10;
+}
