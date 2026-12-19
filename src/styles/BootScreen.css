@@ -20,6 +20,7 @@
   .Header {
     @apply w-full bg-[#10141a] z-50;
     @apply flex flex-col items-center;
+    position: relative;
     padding-inline: calc(clamp(0.5rem, 1.3vw, 0.9rem) + 1px);
     padding-top: clamp(0.9rem, 4.4vh, 2rem);
     padding-bottom: clamp(0.45rem, 2vh, 1rem);
@@ -35,13 +36,6 @@
     padding-top: calc(clamp(0.35rem, 1vw, 0.62rem) + 1px);
   }
 
-  /* Reclaim the header padding removed above so the banner keeps its offset. */
-  .Boot:not(.Boot--session) .Banner {
-    margin-top: calc(
-      clamp(0.9rem, 4.4vh, 2rem) - clamp(0.35rem, 1vw, 0.62rem) - 1px
-    );
-  }
-
   /* Session mode: freeze outer page layout so only terminal log can scroll. */
   .Boot--session {
     height: 100svh;
@@ -53,6 +47,13 @@
   .HeaderInner {
     @apply w-full flex justify-end;
     margin-bottom: clamp(0.9rem, 3.1vh, 2rem);
+  }
+
+  /* Boot mode: keep the banner's original offset below the button row. */
+  .Boot:not(.Boot--session) .Banner {
+    margin-top: calc(
+      clamp(0.9rem, 4.4vh, 2rem) - clamp(0.35rem, 1vw, 0.62rem) - 1px
+    );
   }
 
   .Boot--session .HeaderInner {
@@ -127,8 +128,19 @@
     text-align: left;
   }
 
+  /* Session mode: shrink the banner and keep it centered in the header row. */
+  .Boot--session .Banner {
+    position: absolute;
+    top: clamp(0.35rem, 1.25vh, 0.65rem);
+    left: 50%;
+    width: auto;
+    justify-content: center;
+    margin-top: 0;
+    transform: translateX(-50%);
+  }
+
   .Boot--session .BannerText {
-    font-size: clamp(0.28rem, 0.74vw, 0.86rem);
+    font-size: clamp(0.18rem, 0.45vw, 0.3rem);
   }
 
   /* BootScreen.astro: hidden sizer frame for stable layout sizing. */
@@ -249,6 +261,8 @@
         bg-[#181c22] rounded-none border-y border-[#dfe2eb]/10 border-x-0
         shadow-[0_32px_64px_-12px_rgba(162,201,255,0.05)] flex flex-col;
     padding: clamp(0.9rem, 2.1vw, 1.5rem);
+    /* Clears the absolutely positioned dots so scrolled text never runs under them. */
+    padding-top: calc(clamp(0.3rem, 0.9vw, 0.55rem) + 1rem);
   }
 
   /* Boot mode only: center and constrain terminal card before session starts. */
@@ -278,10 +292,13 @@
     @apply w-full max-w-none h-full min-h-0 rounded-none border border-[#dfe2eb]/10 flex flex-col;
   }
 
-  /* TerminalScreen.astro: macOS-style traffic-light controls row. */
+  /* TerminalScreen.astro: traffic-light controls parked in the top-right. */
   .TerminalControls {
     @apply flex gap-2 opacity-30;
-    margin-bottom: clamp(0.65rem, 2.2vh, 1.25rem);
+    position: absolute;
+    top: clamp(0.3rem, 0.9vw, 0.55rem);
+    right: clamp(0.4rem, 1.1vw, 0.75rem);
+    z-index: 2;
   }
 
   /* TerminalScreen.astro: individual control dots inside window controls. */
