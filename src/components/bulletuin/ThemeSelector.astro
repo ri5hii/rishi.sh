@@ -25,4 +25,18 @@ import { THEMES } from "../../lib/shared/themes";
   import { initTheme } from "../../lib/shared/theme";
 
   initTheme();
+
+  const picker = document.querySelector<HTMLDetailsElement>(".ThemeSelector");
+  if (picker) {
+    // Close after choosing an option or when the pointer leaves the picker.
+    picker.addEventListener("click", (event) => {
+      const target = event.target;
+      if (target instanceof Element && target.closest("[data-theme-option]")) {
+        picker.open = false;
+      }
+    });
+    picker.addEventListener("mouseleave", () => {
+      picker.open = false;
+    });
+  }
 </script>

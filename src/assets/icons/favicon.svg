@@ -1,7 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
-  <title>Braces and cursor</title>
-  <rect width="32" height="32" rx="6" fill="#0d1117"/>
-  <path d="M12 7 C9.5 7 9.5 9 9.5 11 V13 C9.5 15 8.5 16 7 16 C8.5 16 9.5 17 9.5 19 V21 C9.5 23 9.5 25 12 25" fill="none" stroke="#3fb950" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M20 7 C22.5 7 22.5 9 22.5 11 V13 C22.5 15 23.5 16 25 16 C23.5 16 22.5 17 22.5 19 V21 C22.5 23 22.5 25 20 25" fill="none" stroke="#3fb950" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="14.5" y="12" width="3" height="8" fill="#e3b341"/>
+  <title>rishi.sh tilde acid-lime</title>
+  <rect width="32" height="32" rx="6" fill="#0a0a0a"/>
+  <path d="M4.5 19.5 C6.5 11 11 11 16 16 C21 21 25.5 21 27.5 12.5" fill="none" stroke="#c6ff00" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

@@ -5,8 +5,11 @@ import { fetchBlogIndexHtml, fetchBlogPostHtml } from "./blog";
 import { COMMANDS } from "./commands";
 import { fetchContactHtml, resolveContactLink } from "./contact";
 
-// Bundled resume asset URL, emitted by Vite.
-const RESUME_URL = new URL("../../assets/resume.pdf", import.meta.url).href;
+// Bundled resume asset URL, emitted by Vite from the content tree.
+const RESUME_URL = new URL(
+  "../../content/resume/resume.pdf",
+  import.meta.url,
+).href;
 import { renderHelpCommand, renderHelpIndex } from "./help";
 import { fetchProjectReadmeHtml, fetchProjectsIndexHtml } from "./projects";
 import { applyTheme, getActiveThemeId } from "../shared/theme";

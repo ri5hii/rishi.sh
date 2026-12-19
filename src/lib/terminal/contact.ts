@@ -7,6 +7,7 @@ type ContactSnapshot = {
   links: Array<{ id: string; label: string; value: string; href: string }>;
   meta: Array<{ label: string; value: string }>;
   sections: Array<{ title: string; html: string }>;
+  resumeUrl: string;
 };
 
 // Escapes text before it is embedded in HTML.
@@ -46,6 +47,10 @@ export const fetchContactHtml = async (): Promise<string> => {
     )
     .join("\n");
 
+  const resume = contact.resumeUrl
+    ? `<li>resume: <a href="${escapeHtml(contact.resumeUrl)}">resume.pdf</a></li>`
+    : "";
+
   const meta = contact.meta
     .map((row) => `${escapeHtml(row.label)}: ${escapeHtml(row.value)}`)
     .join(" · ");
@@ -57,7 +62,7 @@ export const fetchContactHtml = async (): Promise<string> => {
   return [
     `<h2>${escapeHtml(contact.headline)}</h2>`,
     `<p>${escapeHtml(contact.summary)}</p>`,
-    `<ul>${links}</ul>`,
+    `<ul>${links}${resume}</ul>`,
     meta ? `<p>${meta}</p>` : "",
     sections,
   ]

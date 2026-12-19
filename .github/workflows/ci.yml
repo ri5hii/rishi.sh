@@ -1,3 +1,4 @@
+# Validates pushes and PRs against the combined main + content tree.
 name: ci
 
 on:
