@@ -1,0 +1,22 @@
+# Rejects pull requests whose head branch is content.
+name: guard-content-pr
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  close:
+    if: github.head_ref == 'content'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Close content PR
+        run: gh pr close "$NUMBER" --comment "PRs from the content branch are not allowed; content deploys through the deploy workflow."
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}

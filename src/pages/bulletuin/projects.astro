@@ -17,6 +17,7 @@ const groups = PROJECT_GROUPS.map((group) => ({
 ---
 
 <BulletuinLayout current="projects" route="projects" layout="stack">
+  <!-- Category tabs; the first group is selected by default. -->
   <div class="ProjectTabs" role="tablist" aria-label="Project categories">
     {
       groups.map((group, index) => (
@@ -36,6 +37,7 @@ const groups = PROJECT_GROUPS.map((group) => ({
     }
   </div>
 
+  <!-- One panel per category; only the active one is visible. -->
   {
     groups.map((group, index) => (
       <section
@@ -59,10 +61,12 @@ const groups = PROJECT_GROUPS.map((group) => ({
     ))
   }
 
+  <!-- One dialog per project, opened from its card. -->
   {projects.map((project) => <ProjectDialog project={project} />)}
 </BulletuinLayout>
 
 <script>
+  // Tab switching, arrow-key navigation and dialog open/close.
   import { initProjectPage } from "../../lib/bulletuin/projects";
 
   initProjectPage();

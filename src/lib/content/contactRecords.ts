@@ -1,6 +1,7 @@
 // Shared contact content adapter. Terminal and Bulletuin read the same record;
 // each mode keeps its own rendering.
 import { getCollection } from "astro:content";
+import resumeUrl from "../../content/resume/resume.pdf?url";
 import {
   splitMarkdownSections,
   type MarkdownSection,
@@ -20,7 +21,10 @@ export type ContactRecord = {
   links: ContactLink[];
   meta: ContactMeta[];
   sections: MarkdownSection[];
+  resumeUrl: string;
 };
+
+
 
 // Returns the contact record, or null when the collection is empty.
 export const getContact = async (): Promise<ContactRecord | null> => {
@@ -34,5 +38,6 @@ export const getContact = async (): Promise<ContactRecord | null> => {
     links: entry.data.links,
     meta: entry.data.meta,
     sections: splitMarkdownSections(entry.rendered?.html ?? ""),
+    resumeUrl,
   };
 };

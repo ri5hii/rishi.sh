@@ -157,6 +157,8 @@ bun run build     # static build
 bunx astro check  # type and Astro checks
 ```
 
+See [deployment.md](./deployment.md) for the CI/CD and Vercel setup.
+
 ---
 
 ## Philosophy

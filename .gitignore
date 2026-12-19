@@ -23,10 +23,6 @@ pnpm-debug.log*
 # jetbrains setting folder
 .idea/
 
-design.md
-progress-direction.md
-redundancy-report.md
-bulletuin-directions.md
-
 .content/
 .vercel/
+src/content/

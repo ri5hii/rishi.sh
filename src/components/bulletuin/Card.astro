@@ -29,6 +29,7 @@ const twoColumn = columns && hasAside;
       </header>
     )
   }
+  <!-- Two-column body when the card has an aside slot. -->
   <div class:list={{ CardBody: true, "CardBody--twoColumn": twoColumn }}>
     {
       twoColumn ? (

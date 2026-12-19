@@ -1,3 +1,4 @@
+# Production deploy on content pushes using a prebuilt Vercel artifact.
 name: deploy
 
 on:
