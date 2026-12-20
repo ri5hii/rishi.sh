@@ -1,34 +1,40 @@
-# Validates pushes and PRs against the combined main + content tree.
+# Validates branch pushes and pull requests against the combined tree.
+# The content branch is skipped: it holds no code and is validated by deploy.
 name: ci
 
 on:
   push:
-    branches: [main, content]
+    branches-ignore: [content]
   pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
       - name: Overlay content branch
-        run: |
-          if git fetch origin content 2>/dev/null; then
-            git restore --source=origin/content --worktree src/content
-            echo "Overlaid origin/content"
-          else
-            echo "No content branch yet; using the committed content"
-          fi
+        run: bash scripts/overlay-content.sh
 
       - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
 
       - name: Install
         run: bun install --frozen-lockfile
+
+      - name: Test
+        run: bun test
 
       - name: Check
         run: bunx astro check
