@@ -1,0 +1,32 @@
+---
+// Bulletuin resources route: grouped external documentation links.
+import Card from "../../components/bulletuin/Card.astro";
+import BulletuinLayout from "../../layouts/BulletuinLayout.astro";
+import { getResourceGroups } from "../../lib/content/resourceRecords";
+
+const groups = await getResourceGroups();
+---
+
+<BulletuinLayout current="resources" route="resources" layout="grid">
+  {
+    groups.map((group) => (
+      <Card title={group.label}>
+        <ul class="ResourceList">
+          {group.links.map((link) => (
+            <li class="ResourceItem">
+              <a
+                class="ResourceLink"
+                href={link.href}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {link.label}
+              </a>
+              {link.note && <span class="ResourceNote">{link.note}</span>}
+            </li>
+          ))}
+        </ul>
+      </Card>
+    ))
+  }
+</BulletuinLayout>

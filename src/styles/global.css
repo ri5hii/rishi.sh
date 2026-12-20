@@ -1,9 +1,9 @@
-@import "tailwindcss";
-
 /*
   Global baseline styles applied once for all pages and components.
-  This file provides only app-wide primitives; component mapping lives in BootScreen.css.
+  App-wide primitives only; mode-specific rules live in BootScreen.css
+  (terminal) and bulletuin.css (Bulletuin).
 */
+@import "tailwindcss";
 @layer base {
   /* Document-level color scheme hint for native form controls and UA styling. */
   :root {
@@ -34,5 +34,8 @@
   }
 }
 
-/* Component-level styles. */
+/* Component-level for main portfolio styles. */
 @import "./BootScreen.css";
+
+/* Component-level for bulletuin portfolio styles. */
+@import "./bulletuin.css";

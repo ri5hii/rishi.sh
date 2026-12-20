@@ -1,0 +1,36 @@
+---
+// Modal project detail overlay rendered from a local project record.
+import type { ProjectRecord } from "../../lib/content/projectRecords";
+
+interface Props {
+  project: ProjectRecord;
+}
+
+const { project } = Astro.props;
+const repoLabel = project.url.replace(/^https?:\/\//, "");
+---
+
+<dialog class="ProjectDialog" id={`project-dialog-${project.slug}`}>
+  <article class="ProjectDialogInner">
+    <header class="ProjectDialogHeader">
+      <h2 class="ProjectDialogTitle">{project.name}</h2>
+      <a class="ProjectRepo" href={project.url} target="_blank" rel="noreferrer"
+        >[{repoLabel}]</a
+      >
+      <button class="ProjectDialogClose" type="button" aria-label="Close dialog"
+        >×</button
+      >
+    </header>
+    <div class="ProjectDialogBody">
+      {project.intro && <p class="ProjectIntro">{project.intro}</p>}
+      {
+        project.sections.map((section) => (
+          <section class="ProjectSection">
+            <h3 class="ProjectSectionTitle">{section.title}</h3>
+            <Fragment set:html={section.html} />
+          </section>
+        ))
+      }
+    </div>
+  </article>
+</dialog>

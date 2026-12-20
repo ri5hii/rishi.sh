@@ -1,0 +1,29 @@
+---
+// Terminal mode shell: brand header, ASCII banner and the interactive terminal.
+import AsciiBanner from "../AsciiBanner.astro";
+import TerminalScreen from "./TerminalScreen.astro";
+---
+
+<div class="Boot">
+  <!-- Header -->
+  <header class="Header">
+    <div class="HeaderInner">
+      <a
+        class="Button Button--bulletuin"
+        href="/bulletuin"
+        aria-label="Switch to bulletuin mode"
+      >
+        <span class="material-symbols-outlined ButtonIndicator"
+          >settings_input_component</span
+        >
+        <span class="ButtonText">Bulletuin</span>
+      </a>
+    </div>
+    <AsciiBanner />
+  </header>
+
+  <!-- Boot Card / Terminal -->
+  <main class="Output">
+    <TerminalScreen />
+  </main>
+</div>

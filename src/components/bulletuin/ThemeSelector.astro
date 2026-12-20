@@ -1,0 +1,28 @@
+---
+// Theme picker dropdown used in the Bulletuin navigation bar.
+import { THEMES } from "../../lib/bulletuin/themes";
+---
+
+<details class="ThemeSelector">
+  <summary class="ThemeSummary">Themes</summary>
+  <div class="ThemeList">
+    {
+      THEMES.map((theme) => (
+        <button
+          type="button"
+          class="ThemeOption"
+          data-theme-option={theme.id}
+          aria-pressed="false"
+        >
+          {theme.label}
+        </button>
+      ))
+    }
+  </div>
+</details>
+
+<script>
+  import { initTheme } from "../../lib/bulletuin/theme";
+
+  initTheme();
+</script>

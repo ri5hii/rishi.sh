@@ -1,0 +1,30 @@
+---
+// Project summary card; the whole card opens its detail dialog.
+import Card from "./Card.astro";
+import Tag from "./Tag.astro";
+import type { ProjectRecord } from "../../lib/content/projectRecords";
+
+interface Props {
+  project: ProjectRecord;
+}
+
+const { project } = Astro.props;
+---
+
+<Card variant="project">
+  <h3 class="ProjectName">
+    <button class="ProjectOpen" type="button" data-project-open={project.slug}>
+      {project.name}
+    </button>
+  </h3>
+  <p class="ProjectDescription">{project.description}</p>
+  <div class="TagList">
+    {project.tags.map((tag) => <Tag label={tag} />)}
+  </div>
+  <a
+    class="ProjectRepo"
+    href={project.url}
+    target="_blank"
+    rel="noreferrer">[github]</a
+  >
+</Card>

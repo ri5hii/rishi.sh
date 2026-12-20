@@ -1,8 +1,8 @@
 /*
   BootScreen styles define terminal shell layout, responsive behavior, and command output themes.
   Primary markup sources:
-  - src/components/BootScreen.astro (Boot shell, header, banner)
-  - src/components/TerminalScreen.astro (window, logs, prompt)
+  - src/components/terminal/BootScreen.astro (Boot shell, header, banner)
+  - src/components/terminal/TerminalScreen.astro (window, logs, prompt)
   - Runtime-inserted nodes from TerminalScreen script (.Session* blocks)
 */
 @layer components {
@@ -18,9 +18,9 @@
 
   /* BootScreen.astro: top header container (<header class="Header">). */
   .Header {
-    @apply w-full max-w-screen-2xl mx-auto bg-[#10141a] z-50;
+    @apply w-full bg-[#10141a] z-50;
     @apply flex flex-col items-center;
-    padding-inline: clamp(0.85rem, 2.6vw, 1.5rem);
+    padding-inline: calc(clamp(0.5rem, 1.3vw, 0.9rem) + 1px);
     padding-top: clamp(0.9rem, 4.4vh, 2rem);
     padding-bottom: clamp(0.45rem, 2vh, 1rem);
   }
@@ -30,6 +30,18 @@
     padding-bottom: clamp(0.2rem, 0.9vh, 0.4rem);
   }
 
+  /* Boot mode: align the mode toggle with its Bulletuin header position. */
+  .Boot:not(.Boot--session) .Header {
+    padding-top: calc(clamp(0.35rem, 1vw, 0.62rem) + 1px);
+  }
+
+  /* Reclaim the header padding removed above so the banner keeps its offset. */
+  .Boot:not(.Boot--session) .Banner {
+    margin-top: calc(
+      clamp(0.9rem, 4.4vh, 2rem) - clamp(0.35rem, 1vw, 0.62rem) - 1px
+    );
+  }
+
   /* Session mode: freeze outer page layout so only terminal log can scroll. */
   .Boot--session {
     height: 100svh;
@@ -37,7 +49,7 @@
     overflow: hidden;
   }
 
-  /* BootScreen.astro: right-aligned header row containing the switch button. */
+  /* BootScreen.astro: right-aligned header row containing the bulletuin button. */
   .HeaderInner {
     @apply w-full flex justify-end;
     margin-bottom: clamp(0.9rem, 3.1vh, 2rem);
@@ -47,31 +59,28 @@
     margin-bottom: clamp(0.25rem, 0.8vh, 0.4rem);
   }
 
-  .Boot--session .Button--switch {
-    --switch-font-size: clamp(0.56rem, 0.9vw, 0.72rem);
-    letter-spacing: clamp(0.08em, 0.18vw, 0.14em);
-  }
-
-  /* BootScreen.astro: shared button base used by the switch UI button. */
+  /* BootScreen.astro: shared button base used by the bulletuin UI button. */
   .Button {
     @apply inline-flex items-center gap-2;
     min-width: 0;
   }
 
-  /* BootScreen.astro: specific visual treatment for "Switch UI" button text. */
-  .Button--switch {
+  /* BootScreen.astro: specific visual treatment for the bulletuin mode link. */
+  .Button--bulletuin {
     @apply uppercase transition-opacity;
     @apply text-[#dfe2eb]/60 hover:text-[#58a6ff] hover:opacity-80;
     @apply font-['Space_Grotesk'];
-    --switch-font-size: clamp(0.62rem, 1.15vw, 0.84rem);
-    --switch-icon-scale: 0.8;
-    font-size: var(--switch-font-size);
-    letter-spacing: clamp(0.08em, 0.22vw, 0.18em);
+    --bulletuin-font-size: clamp(0.7rem, 1.15vw, 0.82rem);
+    --bulletuin-icon-scale: 0.8;
+    font-size: var(--bulletuin-font-size);
+    letter-spacing: 0.08em;
     line-height: 1;
     white-space: nowrap;
+    padding: 0.3rem 0.55rem;
+    border: 1px solid transparent;
   }
 
-  /* BootScreen.astro: material symbol icon inside the switch button. */
+  /* BootScreen.astro: material symbol icon inside the bulletuin button. */
   .ButtonIndicator {
     @apply inline-block align-middle opacity-80;
     display: inline-flex;
@@ -81,7 +90,7 @@
     height: 1em;
     font-size: 1em;
     line-height: 1;
-    transform: scale(var(--switch-icon-scale, 0.8));
+    transform: scale(var(--bulletuin-icon-scale, 0.8));
     transform-origin: center;
     font-variation-settings:
       "opsz" 20,
@@ -90,7 +99,7 @@
       "GRAD" 0;
   }
 
-  /* BootScreen.astro: textual label inside the switch button. */
+  /* BootScreen.astro: textual label inside the bulletuin button. */
   .ButtonText {
     @apply leading-none;
   }
@@ -475,6 +484,98 @@
 
   .SessionOutputRich li {
     margin: 0.2rem 0;
+  }
+
+  /* Local project detail, mirroring Bulletuin's section structure. */
+  .SessionOutputRich .ProjectDetailTitle {
+    margin: 0 0 0.35rem;
+  }
+
+  .SessionOutputRich .ProjectMeta {
+    margin: 0 0 0.6rem;
+    color: rgba(223, 226, 235, 0.65);
+    font-size: 0.92em;
+  }
+
+  .SessionOutputRich .ProjectIntro {
+    margin: 0 0 0.8rem;
+    white-space: pre-line;
+  }
+
+  .SessionOutputRich .ProjectSection {
+    margin-top: 0.8rem;
+    padding-left: 0.6rem;
+    border-left: 1px solid rgba(223, 226, 235, 0.15);
+  }
+
+  .SessionOutputRich .ProjectSectionTitle {
+    margin: 0 0 0.35rem;
+    color: #a2c9ff;
+    font-size: 1em;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .SessionOutputRich .ProjectSection ul,
+  .SessionOutputRich .ProjectSection ol {
+    margin: 0.25rem 0;
+    padding-left: 1.15rem;
+  }
+
+  /* About block rendered by whoami, mirroring Bulletuin's intro. */
+  .SessionOutputRich .SectionRule {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 45%;
+    margin: 0 0 0.6rem;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.8;
+  }
+
+  .SessionOutputRich .SectionRule::before,
+  .SessionOutputRich .SectionRule::after {
+    content: "";
+    flex: 1;
+    border-top: 1px dashed rgba(223, 226, 235, 0.3);
+  }
+
+  .SessionOutputRich .IntroText {
+    margin: 0 0 0.6rem;
+    white-space: pre-line;
+  }
+
+  .SessionOutputRich .IntroRule {
+    width: 45%;
+    margin: 0 0 0.6rem;
+    border: 0;
+    border-top: 1px dashed rgba(223, 226, 235, 0.3);
+  }
+
+  .SessionOutputRich .IntroMeta {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.25rem 0.75rem;
+    align-items: baseline;
+    margin: 0;
+  }
+
+  .SessionOutputRich .IntroMetaRow {
+    display: contents;
+  }
+
+  .SessionOutputRich .IntroMeta dt {
+    color: #a2c9ff;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .SessionOutputRich .IntroMeta dd {
+    margin: 0;
+    color: rgba(223, 226, 235, 0.85);
   }
 
   /* Rich-output code surfaces for inline and block code. */
@@ -895,12 +996,6 @@
       gap: 0.34rem;
     }
 
-    .Button--switch {
-      --switch-font-size: clamp(0.46rem, 2.1vw, 0.56rem);
-      --switch-icon-scale: 0.8;
-      letter-spacing: 0.1em;
-    }
-
     .SessionOutputRich .WhoamiNeo {
       --whoami-line-height: 1.25em;
       grid-template-columns: minmax(0, 1fr) minmax(0, var(--whoami-square-size));
@@ -935,11 +1030,11 @@
     .PromptPrefix .PromptDim:first-of-type {
       display: none;
     }
-
-    .Button--switch {
-      --switch-font-size: clamp(0.42rem, 1.9vw, 0.5rem);
-      --switch-icon-scale: 0.8;
-      letter-spacing: 0.08em;
-    }
   }
+}
+
+/* Material Symbols defaults are unlayered, so icon sizing must be too. */
+.Boot .ButtonIndicator {
+  font-size: 1em;
+  line-height: 1;
 }

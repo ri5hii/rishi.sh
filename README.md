@@ -1,200 +1,164 @@
 # rishi.sh
 
-A terminal-driven portfolio that presents my work, thinking, and identity through a command-line interface.
+A dual-mode portfolio: an interactive terminal and a conventional "Bulletuin" interface, both rendered from the same local content.
 
 ---
 
 ## Overview
 
-**rishi.sh** is an interactive, terminal-style portfolio built with a focus on systems thinking, minimalism, and user-driven exploration.
+**rishi.sh** is my personal portfolio, built around two presentations of one identity:
 
-Instead of traditional navigation (pages, menus, buttons), the entire experience is modeled as a **command-line interface (CLI)**. Users interact with the portfolio by typing commands, simulating a real terminal session.
+- **Terminal** (`/`, `/terminal`) — a command-driven session with persistent history.
+- **Bulletuin** (`/bulletuin/*`) — a multi-page, terminal-styled interface with tabs, cards and detail dialogs.
 
-The goal is to create a portfolio that is:
-
-* **Interactive** — users actively explore rather than passively scroll
-* **Expressive** — reflects my approach to systems, tooling, and engineering
-* **Focused** — delivers information quickly and intentionally
-* **Memorable** — stands out from conventional portfolio websites
+Both modes read from `src/content/`, so projects, posts, links and bio text are edited once and appear everywhere.
 
 ---
 
-## Core Concept
+## Modes
 
-The application behaves like a **single-session terminal environment**:
+### Terminal
+
+A simulated shell inside a single page. Commands are parsed, executed and appended to a session log; the terminal expands from the boot screen on the first command.
+
+- Command history (↑ / ↓)
+- Tab autocomplete with ghost preview
+- Flag parsing per command
+- Rich HTML output inside terminal frames
+- Live GitHub repository listing for the `projects` index
+
+### Bulletuin
+
+Terminal-_inspired_, not a TUI: typography, ASCII art and animation do the work instead of a prompt.
+
+- Seven switchable color palettes, persisted in `localStorage`
+- Viewport-locked shell: navbar, scrollable content, auto-hiding footer
+- Animated glyph-beam canvas backdrop
+- Project category tabs, card grid and native `<dialog>` detail overlays
+- Grouped resources directory
+- About and contact content shared with terminal mode
+
+---
+
+## Commands
+
+| Command    | Purpose                                                     |
+| ---------- | ----------------------------------------------------------- |
+| `help`     | Command index and per-command docs                          |
+| `about`    | Background, focus and links                                 |
+| `whoami`   | Identity block shared with the Bulletuin home page          |
+| `neofetch` | System-style summary                                        |
+| `projects` | Live GitHub repos; `projects <repo>` for local detail       |
+| `blog`     | Post index; `blog <id\|slug>` for a post                    |
+| `contact`  | Contact links; `--github`, `--linkedin`, `--email` open one |
+| `resume`   | Open the resume PDF                                         |
+| `cls`      | Clear the session log                                       |
+
+Keyboard: ↑/↓ history, TAB autocomplete, Ctrl/Cmd+I to focus the prompt.
+
+---
+
+## Content
 
 ```
-rishi@rishi.sh:~$ help
+src/content/
+├── about/index.md        bio, meta rows and sections
+├── blog/index.json       local post data
+├── contact/index.md      links shared by command and page
+├── projects/*.md         one project per file
+└── resources/*.json      one resource group per file
 ```
 
-Users issue commands to:
-
-* discover information (`help`, `projects`, `blog`)
-* explore deeper (`projects machina`, `blog 1`)
-* take actions (`contact`, `mail`, `github`)
-
-All interactions occur within a **persistent terminal history**, without page reloads or traditional routing.
-
----
-
-## Key Features
-
-### Terminal Interface
-
-* Single-page terminal UI
-* Persistent command + output history
-* Prompt-driven interaction model
-* Keyboard-first experience
-
---- 
-
-### Navigation via Commands
-
-#### Discovery
-
-* `help` — list available commands
-* `projects` — list projects
-* `blog` — list blog posts
-
-#### Exploration
-
-* `projects <name>` — project details
-* `blog <id>` — full blog content
-
-#### Identity
-
-* `about` — background and focus
-* `whoami` — quick identity snapshot
-* `neofetch` — system-style summary
-
-#### Actions
-
-* `contact` — links and communication
-* `mail` — open email client
-* `github <project>` — open repository
-
-#### Utility
-
-* `cls` — clear terminal
-* command history (↑ / ↓)
-* autocomplete (TAB)
-
----
-
-### Project Integration
-
-* Dynamic fetching of project data via GitHub API
-* Highlights:
-
-  * description
-  * technologies
-  * repository access
-
----
-
-### Blog System
-
-* Markdown/MDX-based blog posts
-* Timeline-based listing
-* Rendered inside terminal output
-
----
-
-### Autocomplete
-
-* TAB-based command completion
-* Prefix matching for faster navigation
-
----
-
-### Command History
-
-* Navigate previous commands using arrow keys
-* Improves usability and realism
+- Markdown entries use frontmatter plus `##` sections.
+- Project group ids come from `src/lib/content/projectGroups.ts`; add, remove or rename a tab there.
+- `about-index.md`, `resources-index.json` and `project-template.md` are reference examples.
 
 ---
 
 ## Tech Stack
 
-### Frontend
+- Astro 7
+- Tailwind CSS v4
+- TypeScript
+- Bun
+- Terminus webfont
+- Vercel (deployment)
 
-* Astro (static-first architecture)
-* Tailwind CSS (styling)
-* Vanilla JavaScript / minimal client-side logic
+---
 
-### Deployment
+## Structure
 
-* Vercel (static hosting + edge delivery)
+```
+src/
+├── components/
+│   ├── bulletuin/   cards, nav, theme picker, hero, intro
+│   └── terminal/    boot screen, terminal window
+├── layouts/         Layout.astro, BulletuinLayout.astro
+├── lib/
+│   ├── content/     shared adapters and card metrics
+│   ├── terminal/    command engine and renderers
+│   └── bulletuin/   theme, footer and project page behavior
+├── pages/
+│   ├── bulletuin/   home, projects, blog, resources, about, contact
+│   └── terminal/    terminal route
+└── styles/          global.css, BootScreen.css, bulletuin.css
+```
 
 ---
 
 ## Design Principles
 
-### 1. Interaction over visuals
+### Interaction over visuals
 
-The experience is driven by **behavior**, not decoration.
+The terminal is driven by behavior, not decoration.
 
----
+### One content source
 
-### 2. Minimalism
+Both modes consume the same records; each mode owns its rendering.
 
-Only essential commands and outputs are implemented.
+### Progressive disclosure
 
----
+`projects` → `projects machina`; project tab → card → dialog.
 
-### 3. Systems Thinking
+### Minimalism
 
-The portfolio is structured like a **command interpreter**, not a webpage.
+No frontend framework, no shell emulation, no unnecessary dependencies.
 
----
+### Performance
 
-### 4. Progressive Disclosure
-
-Information is revealed in layers:
-
-```
-projects → projects machina → github machina
-```
-
----
-
-### 5. Performance
-
-* Static delivery where possible
-* Client-side execution for instant feedback
-* Minimal network dependency
+Static delivery, client-side command execution, and no runtime content fetch beyond the GitHub listing.
 
 ---
 
 ## Scope
 
-### Included
+Included:
 
-* Terminal UI with persistent history
-* Command parser and execution system
-* Core commands (`help`, `projects`, `about`, `blog`, `contact`)
-* Argument-based navigation
-* GitHub integration
-* Blog rendering
-* Autocomplete and command history
-* Deployment-ready build
+- Terminal engine with history, autocomplete and flags
+- Bulletuin multi-page interface with themes and dialogs
+- Shared local content layer
+- Static, deployment-ready build
+
+Not included (by design):
+
+- Full shell emulation (pipes, processes, PTY)
+- Complex filesystem simulation
+- Heavy frontend frameworks
+- A CMS or database
 
 ---
 
-### Not Included (by design)
+## Development
 
-* Full shell emulation (pipes, processes, etc.)
-* Complex filesystem simulation
-* Heavy frontend frameworks or abstractions
-* Overly animated or decorative UI
+```bash
+bun install
+bun run dev       # local dev server
+bun run build     # static build
+bunx astro check  # type and Astro checks
+```
 
 ---
 
 ## Philosophy
 
-This project treats a portfolio not as a page to browse, but as a system to interact with.
-
-The user doesn’t scroll — they **query**.
-The interface doesn’t guide — it **responds**.
-
----
+This project treats a portfolio as a system to interact with rather than a page to browse.

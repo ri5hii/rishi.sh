@@ -1,0 +1,49 @@
+---
+// Reusable content card with optional header, body and footer slots.
+interface Props {
+  title?: string;
+  variant?: "panel" | "project";
+  span?: boolean;
+  columns?: boolean;
+}
+
+const { title, variant = "panel", span = false, columns = false } =
+  Astro.props;
+const hasHeader = Boolean(title);
+const hasFooter = Astro.slots.has("footer");
+const hasAside = Astro.slots.has("aside");
+const twoColumn = columns && hasAside;
+---
+
+<article
+  class:list={{
+    Card: true,
+    [`Card--${variant}`]: variant !== "panel",
+    "Card--span": span,
+  }}
+>
+  {
+    hasHeader && (
+      <header class="CardHeader">
+        {title && <h2 class="CardTitle">{title}</h2>}
+      </header>
+    )
+  }
+  <div class:list={{ CardBody: true, "CardBody--twoColumn": twoColumn }}>
+    {
+      twoColumn ? (
+        <Fragment>
+          <div class="CardColumn">
+            <slot />
+          </div>
+          <div class="CardColumn">
+            <slot name="aside" />
+          </div>
+        </Fragment>
+      ) : (
+        <slot />
+      )
+    }
+  </div>
+  {hasFooter && <footer class="CardFooter"><slot name="footer" /></footer>}
+</article>

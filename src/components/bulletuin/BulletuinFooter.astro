@@ -1,0 +1,19 @@
+---
+// Bulletuin footer bar: build stamp and live telemetry readouts for the shell.
+const buildStamp = `${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC`;
+---
+
+<footer class="BulletuinFooterRow" aria-hidden="true">
+  <div class="FooterStatus">
+    <span class="FooterSegment FooterBuild">built {buildStamp}</span>
+    <span class="FooterSegment" data-footer-theme>deepsea</span>
+    <span class="FooterSegment FooterViewport" data-footer-viewport></span>
+    <time class="FooterSegment FooterClock" data-footer-clock></time>
+  </div>
+</footer>
+
+<script>
+  import { initFooterTelemetry } from "../../lib/bulletuin/footer";
+
+  initFooterTelemetry();
+</script>

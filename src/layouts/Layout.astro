@@ -1,6 +1,9 @@
 ---
+// Shared document shell: head metadata, fonts, global stylesheet and the
+// optional head slot used by mode-specific bootstrap scripts.
+import faviconIco from "../assets/icons/favicon.ico?url";
+import faviconSvg from "../assets/icons/favicon.svg?url";
 import "../styles/global.css";
-// Layout provides shared document head metadata and global stylesheet wiring.
 ---
 
 <!doctype html>
@@ -11,8 +14,8 @@ import "../styles/global.css";
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
+    <link rel="icon" type="image/svg+xml" href={faviconSvg} />
+    <link rel="icon" href={faviconIco} />
     <meta name="description" content="Portfolio Website" />
     <title>rishi.sh</title>
 
@@ -25,9 +28,11 @@ import "../styles/global.css";
       href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
       rel="stylesheet"
     />
+
+    <slot name="head" />
   </head>
   <body>
-    <slot />
+    <slot/>
   </body>
 </html>
 
