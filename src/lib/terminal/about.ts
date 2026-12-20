@@ -1,5 +1,13 @@
-// Terminal about command: renders the shared about record into the terminal's
-// themed content sheet.
+// Terminal about command: renders the shared about record with the same card
+// layout rules used by the projects detail view.
+import {
+  decideColumnSplit,
+  decideSpan,
+  estimateWeight,
+  getMedian,
+  hasWideBlock,
+  splitTopLevelBlocks,
+} from "../content/cardMetrics";
 
 type AboutSnapshot = {
   headline: string;
@@ -69,35 +77,69 @@ export const fetchAboutRenderedHtml = async (): Promise<string> => {
   const about = readAbout();
   if (!about) throw new Error("About content is not available.");
 
-  const metaLines = about.meta
-    .map((row) => `${row.label}: ${row.value}`)
+  const sections = about.sections.map((section) => {
+    const blocks = splitTopLevelBlocks(section.html);
+    return {
+      ...section,
+      blocks,
+      weight: blocks.reduce((sum, block) => sum + estimateWeight(block), 0),
+    };
+  });
+  const medianWeight = getMedian(sections.map((section) => section.weight));
+
+  const cards = sections
+    .map((section) => {
+      const span = decideSpan(
+        section.weight,
+        medianWeight,
+        hasWideBlock(section.html),
+      );
+      const split = decideColumnSplit(
+        section.blocks.map(estimateWeight),
+        span,
+      );
+      const columns =
+        split === null
+          ? `<div class="ProjectCardColumn">${section.html}</div>`
+          : `<div class="ProjectCardColumn">${section.blocks.slice(0, split).join("")}</div>
+      <div class="ProjectCardColumn">${section.blocks.slice(split).join("")}</div>`;
+
+      return `  <div class="ProjectCard${span ? " ProjectCard--span" : ""}">
+    <h3 class="ProjectCardTitle">${escapeHtml(section.title)}</h3>
+    <div class="ProjectCardBody${split === null ? "" : " ProjectCardBody--twoColumn"}">
+      ${columns}
+    </div>
+  </div>`;
+    })
     .join("\n");
 
-  const cards = about.sections.map(
-    (section) => `    <div class="MarkdownCard">
-      <h3 class="MarkdownCardTitle">${escapeHtml(section.title)}</h3>
-      ${section.html}
-    </div>`,
-  );
-
-  if (about.links.length) {
-    const items = about.links
-      .map(
-        (link) =>
-          `<li><a href="${escapeHtml(link.href)}">${escapeHtml(link.label)}</a></li>`,
-      )
-      .join("\n");
-    cards.push(`    <div class="MarkdownCard">
-      <h3 class="MarkdownCardTitle">Links</h3>
-      <ul>${items}</ul>
-    </div>`);
-  }
+  const metaRows = about.meta
+    .map(
+      (row) =>
+        `<div class="ProjectMetaRow"><dt>${escapeHtml(row.label)}</dt><dd>${escapeHtml(row.value)}</dd></div>`,
+    )
+    .join("");
+  const links = about.links
+    .map(
+      (link) =>
+        `<a href="${escapeHtml(link.href)}">${escapeHtml(link.label)}</a>`,
+    )
+    .join(" · ");
+  const linksRow = links
+    ? `<div class="ProjectMetaRow"><dt>links</dt><dd>${links}</dd></div>`
+    : "";
 
   return [
-    '<div class="ContentSheet ContentSheet--project">',
-    `  <pre class="ContentPre">\n${escapeHtml(about.headline)}\n\n${escapeHtml(about.summary).trim()}${metaLines ? `\n\n${escapeHtml(metaLines)}` : ""}\n  </pre>`,
-    '  <div class="MarkdownCards">',
-    cards.join("\n"),
+    '<div class="ProjectDetail">',
+    '  <div class="ProjectIdentity">',
+    `    <h2 class="ProjectIdentityTitle">${escapeHtml(about.headline)}</h2>`,
+    '    <div class="ProjectIdentityBody">',
+    `      <p class="ProjectIntro">${escapeHtml(about.summary).trim()}</p>`,
+    `      <dl class="ProjectMetaGrid">${metaRows}${linksRow}</dl>`,
+    "    </div>",
+    "  </div>",
+    '  <div class="ProjectSectionGrid">',
+    cards,
     "  </div>",
     "</div>",
   ].join("\n");

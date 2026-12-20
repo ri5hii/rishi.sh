@@ -11,21 +11,15 @@
 }
 
 @layer components {
-  /* Bulletuin design tokens. Theme palette blocks below override the color set. */
+  /* Bulletuin-specific tokens layered over the shared theme palette. */
   .BulletuinApp {
-    /* Theme colors (deepsea defaults). */
-    --main-color: #cbe9d1;
-    --accent-color: #b9d7cb;
-    --bg-color: 9, 95, 92;
     --bg-opacity: 0.15;
-    --selection: #56705a;
 
     /* Derived color variants. */
     --main-color-20: color-mix(in srgb, var(--main-color) 20%, transparent);
     --border-dim: color-mix(in srgb, var(--main-color) 50%, transparent);
 
     /* Surface treatment. */
-    --surface-opacity: 0.55;
     --panel-bg: linear-gradient(
       45deg,
       rgba(var(--bg-color), 0.05) 70%,
@@ -36,63 +30,6 @@
     /* Semantic colors. */
     --warning-color: #f05656;
     --success-color: #b7f15f;
-  }
-
-  /* Theme palettes applied through [data-bulletuin-theme] on the document root. */
-  :root[data-bulletuin-theme="deepsea"] .BulletuinApp {
-    --main-color: #cbe9d1;
-    --accent-color: #cbe9d1;
-    --bg-color: 9, 95, 92;
-    --selection: #56705a;
-    --surface-opacity: 0.18;
-  }
-
-  /* Gruvbox (sourced from opencode). */
-  :root[data-bulletuin-theme="gruvbox"] .BulletuinApp {
-    --main-color: #ebdbb2;
-    --accent-color: #83a598;
-    --bg-color: 40, 40, 40;
-    --selection: #504945;
-  }
-
-  /* Dracula (sourced from opencode). */
-  :root[data-bulletuin-theme="dracula"] .BulletuinApp {
-    --main-color: #f8f8f2;
-    --accent-color: #bd93f9;
-    --bg-color: 40, 42, 54;
-    --selection: #44475a;
-  }
-
-  /* Tokyo Night (sourced from opencode). */
-  :root[data-bulletuin-theme="tokyonight"] .BulletuinApp {
-    --main-color: #c8d3f5;
-    --accent-color: #82aaff;
-    --bg-color: 26, 27, 38;
-    --selection: #222436;
-  }
-
-  /* Everforest (sourced from opencode). */
-  :root[data-bulletuin-theme="everforest"] .BulletuinApp {
-    --main-color: #d3c6aa;
-    --accent-color: #a7c080;
-    --bg-color: 45, 53, 59;
-    --selection: #343f44;
-  }
-
-  /* Matrix (sourced from opencode). */
-  :root[data-bulletuin-theme="matrix"] .BulletuinApp {
-    --main-color: #62ff94;
-    --accent-color: #2eff6a;
-    --bg-color: 10, 14, 10;
-    --selection: #141c12;
-  }
-
-  /* Acid Lime (sourced from ghostty). */
-  :root[data-bulletuin-theme="acid-lime"] .BulletuinApp {
-    --main-color: #d4efbc;
-    --accent-color: #97e63c;
-    --bg-color: 8, 12, 5;
-    --selection: #1b2a10;
   }
 
   /* Bulletuin page root wrapper. */
@@ -119,31 +56,6 @@
     overflow: hidden;
     position: relative;
     isolation: isolate;
-  }
-
-  /* Decorative glyph-beam backdrop behind the shell content. */
-  .BulletuinApp .GlyphBeams {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    display: block;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    -webkit-mask-image: linear-gradient(
-      to bottom,
-      transparent 0%,
-      #000 18%,
-      #000 82%,
-      transparent 100%
-    );
-    mask-image: linear-gradient(
-      to bottom,
-      transparent 0%,
-      #000 18%,
-      #000 82%,
-      transparent 100%
-    );
   }
 
   /* Text selection follows the active palette. */

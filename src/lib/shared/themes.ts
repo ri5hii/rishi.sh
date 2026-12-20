@@ -1,6 +1,8 @@
-// Bulletuin theme registry and persistence key. Palette values live in
-// src/styles/bulletuin.css and are selected through [data-switch-theme].
-export const THEME_STORAGE_KEY = "bulletuin-theme";
+// Shared theme registry. Palette values live in src/styles/themes.css and are
+// selected through [data-theme] on the document root.
+export const THEME_STORAGE_KEY = "site-theme";
+// Old Bulletuin-only key, read once so saved choices survive the rename.
+export const LEGACY_THEME_STORAGE_KEY = "bulletuin-theme";
 
 export const THEMES = [
   { id: "deepsea", label: "deepsea" },

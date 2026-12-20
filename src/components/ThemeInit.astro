@@ -1,0 +1,24 @@
+---
+// Restores the saved theme before first paint to avoid a palette flash.
+import {
+  LEGACY_THEME_STORAGE_KEY,
+  THEMES,
+  THEME_STORAGE_KEY,
+} from "../lib/shared/themes";
+
+const themeIds = THEMES.map((theme) => theme.id);
+---
+
+<script
+  is:inline
+  define:vars={{ THEME_STORAGE_KEY, LEGACY_THEME_STORAGE_KEY, themeIds }}
+>
+  try {
+    const stored =
+      localStorage.getItem(THEME_STORAGE_KEY) ??
+      localStorage.getItem(LEGACY_THEME_STORAGE_KEY);
+    if (themeIds.includes(stored)) {
+      document.documentElement.dataset.theme = stored;
+    }
+  } catch {}
+</script>

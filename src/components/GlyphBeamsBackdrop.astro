@@ -1,21 +1,20 @@
 ---
-// Decorative glyph-beam canvas behind the Bulletuin shell content.
+// Decorative glyph-beam canvas behind the shell content.
 ---
 
 <canvas class="GlyphBeams" aria-hidden="true" data-glyph-beams></canvas>
 
 <script>
-  import { mountGlyphBeams } from "../../lib/bulletuin/glyphBeams";
+  import { mountGlyphBeams } from "../lib/shared/glyphBeams";
 
   const canvas =
     document.querySelector<HTMLCanvasElement>("[data-glyph-beams]");
 
   if (canvas) {
-    const app = canvas.closest(".BulletuinApp");
     const readColor = () =>
-      app
-        ? getComputedStyle(app).getPropertyValue("--main-color").trim()
-        : "";
+      getComputedStyle(document.documentElement)
+        .getPropertyValue("--main-color")
+        .trim();
 
     const initial = readColor();
     const beams = mountGlyphBeams(canvas, initial ? { color: initial } : {});
@@ -26,7 +25,7 @@
       if (color) beams.setColor(color);
     }).observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["data-switch-theme"],
+      attributeFilter: ["data-theme"],
     });
   }
 </script>

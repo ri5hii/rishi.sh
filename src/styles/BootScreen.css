@@ -10,7 +10,17 @@
   .Boot {
     --shell-gutter: clamp(0.4rem, 1.25vw, 1rem);
     --promptbar-height: clamp(3.4rem, 7.2vh, 4.8rem);
+    --term-bg: color-mix(in srgb, rgb(var(--bg-color)) 12%, #05080a);
+    --term-surface: color-mix(in srgb, rgb(var(--bg-color)) 22%, #0b0f14);
+    --term-text: var(--main-color);
+    --term-accent: var(--accent-color);
+    --term-link: var(--accent-color);
+    --term-error: var(--term-error);
+    background: var(--term-bg);
+    color: var(--term-text);
     @apply min-h-screen flex flex-col;
+    position: relative;
+    isolation: isolate;
     min-height: 100svh;
     min-height: 100dvh;
     padding-bottom: calc(var(--promptbar-height) + env(safe-area-inset-bottom));
@@ -18,8 +28,9 @@
 
   /* BootScreen.astro: top header container (<header class="Header">). */
   .Header {
-    @apply w-full bg-[#10141a] z-50;
+    @apply w-full z-50;
     @apply flex flex-col items-center;
+    position: relative;
     padding-inline: calc(clamp(0.5rem, 1.3vw, 0.9rem) + 1px);
     padding-top: clamp(0.9rem, 4.4vh, 2rem);
     padding-bottom: clamp(0.45rem, 2vh, 1rem);
@@ -35,13 +46,6 @@
     padding-top: calc(clamp(0.35rem, 1vw, 0.62rem) + 1px);
   }
 
-  /* Reclaim the header padding removed above so the banner keeps its offset. */
-  .Boot:not(.Boot--session) .Banner {
-    margin-top: calc(
-      clamp(0.9rem, 4.4vh, 2rem) - clamp(0.35rem, 1vw, 0.62rem) - 1px
-    );
-  }
-
   /* Session mode: freeze outer page layout so only terminal log can scroll. */
   .Boot--session {
     height: 100svh;
@@ -53,6 +57,13 @@
   .HeaderInner {
     @apply w-full flex justify-end;
     margin-bottom: clamp(0.9rem, 3.1vh, 2rem);
+  }
+
+  /* Boot mode: keep the banner's original offset below the button row. */
+  .Boot:not(.Boot--session) .Banner {
+    margin-top: calc(
+      clamp(0.9rem, 4.4vh, 2rem) - clamp(0.35rem, 1vw, 0.62rem) - 1px
+    );
   }
 
   .Boot--session .HeaderInner {
@@ -68,7 +79,8 @@
   /* BootScreen.astro: specific visual treatment for the bulletuin mode link. */
   .Button--bulletuin {
     @apply uppercase transition-opacity;
-    @apply text-[#dfe2eb]/60 hover:text-[#58a6ff] hover:opacity-80;
+    @apply hover:text-[var(--term-link)] hover:opacity-80;
+    color: color-mix(in srgb, var(--term-text) 60%, transparent);
     @apply font-['Space_Grotesk'];
     --bulletuin-font-size: clamp(0.7rem, 1.15vw, 0.82rem);
     --bulletuin-icon-scale: 0.8;
@@ -123,12 +135,23 @@
     @apply font-mono whitespace-pre leading-none;
     font-size: clamp(0.36rem, 1.48vw, 1.72rem);
     margin: 0;
-    color: #dfe2eb;
+    color: var(--term-text);
     text-align: left;
   }
 
+  /* Session mode: shrink the banner and keep it centered in the header row. */
+  .Boot--session .Banner {
+    position: absolute;
+    top: clamp(0.35rem, 1.25vh, 0.65rem);
+    left: 50%;
+    width: auto;
+    justify-content: center;
+    margin-top: 0;
+    transform: translateX(-50%);
+  }
+
   .Boot--session .BannerText {
-    font-size: clamp(0.28rem, 0.74vw, 0.86rem);
+    font-size: clamp(0.18rem, 0.45vw, 0.3rem);
   }
 
   /* BootScreen.astro: hidden sizer frame for stable layout sizing. */
@@ -246,9 +269,11 @@
   /* TerminalScreen.astro: terminal window panel (<div class="TerminalWindow">). */
   .TerminalWindow {
     @apply w-full max-w-none h-full min-h-0 relative overflow-hidden
-        bg-[#181c22] rounded-none border-y border-[#dfe2eb]/10 border-x-0
+        bg-[var(--term-surface)] rounded-none border-y border-[var(--term-text)]/10 border-x-0
         shadow-[0_32px_64px_-12px_rgba(162,201,255,0.05)] flex flex-col;
     padding: clamp(0.9rem, 2.1vw, 1.5rem);
+    /* Clears the absolutely positioned dots so scrolled text never runs under them. */
+    padding-top: calc(clamp(0.3rem, 0.9vw, 0.55rem) + 1rem);
   }
 
   /* Boot mode only: center and constrain terminal card before session starts. */
@@ -259,7 +284,8 @@
 
   /* Boot mode only: compact bordered card variant of terminal window. */
   .Boot:not(.Boot--session) .TerminalWindow {
-    @apply max-w-3xl h-auto min-h-0 rounded-md border border-[#dfe2eb]/10 border-x;
+    @apply max-w-3xl h-auto min-h-0 rounded-md border  border-x;
+    border-color: color-mix(in srgb, var(--term-text) 10%, transparent);
     width: min(100%, 56rem);
   }
 
@@ -270,18 +296,23 @@
     padding-top: clamp(0.35rem, 1vh, 0.8rem);
     padding-right: var(--shell-gutter);
     padding-left: var(--shell-gutter);
-    padding-bottom: clamp(0.75rem, 2.2vh, 1.35rem);
+    padding-bottom: 0;
   }
 
   /* Session mode only: full-size terminal panel once interactive mode starts. */
   .Boot--session .TerminalWindow {
-    @apply w-full max-w-none h-full min-h-0 rounded-none border border-[#dfe2eb]/10 flex flex-col;
+    @apply w-full max-w-none h-full min-h-0 rounded-none border flex flex-col;
+    border-color: color-mix(in srgb, var(--term-text) 10%, transparent);
+    border-bottom-width: 0;
   }
 
-  /* TerminalScreen.astro: macOS-style traffic-light controls row. */
+  /* TerminalScreen.astro: traffic-light controls parked in the top-right. */
   .TerminalControls {
     @apply flex gap-2 opacity-30;
-    margin-bottom: clamp(0.65rem, 2.2vh, 1.25rem);
+    position: absolute;
+    top: clamp(0.3rem, 0.9vw, 0.55rem);
+    right: clamp(0.4rem, 1.1vw, 0.75rem);
+    z-index: 2;
   }
 
   /* TerminalScreen.astro: individual control dots inside window controls. */
@@ -290,7 +321,7 @@
   }
 
   .TerminalDot--red {
-    @apply bg-[#ffb3ad];
+    @apply bg-[var(--term-error)];
   }
 
   .TerminalDot--gray {
@@ -298,12 +329,12 @@
   }
 
   .TerminalDot--blue {
-    @apply bg-[#a2c9ff];
+    @apply bg-[var(--term-accent)];
   }
 
   /* TerminalScreen.astro: terminal body wrapper for boot and session logs. */
   .TerminalBody {
-    @apply text-[#dfe2eb] font-mono flex-1 min-h-0 flex flex-col;
+    @apply text-[var(--term-text)] font-mono flex-1 min-h-0 flex flex-col;
   }
 
   .Boot--session .TerminalBody {
@@ -335,21 +366,22 @@
 
   /* TerminalScreen.astro: boot line number column. */
   .TerminalLineNumber {
-    @apply text-[#dfe2eb]/30 select-none;
+    @apply select-none;
+    color: color-mix(in srgb, var(--term-text) 30%, transparent);
   }
 
   /* TerminalScreen.astro: main text segment inside boot lines. */
   .TerminalText {
-    @apply text-[#dfe2eb];
+    @apply text-[var(--term-text)];
   }
 
   /* TerminalScreen.astro: boot line tag token like [INFO], [SYS], etc. */
   .TerminalTag {
-    @apply text-[#58a6ff];
+    @apply text-[var(--term-link)];
   }
 
   .TerminalLine--success .TerminalText {
-    @apply text-[#a2c9ff] font-bold;
+    @apply text-[var(--term-accent)] font-bold;
   }
 
   .TerminalLine--hint {
@@ -357,7 +389,7 @@
   }
 
   .TerminalLine--hint .TerminalText {
-    @apply text-[#dfe2eb]/80;
+    color: color-mix(in srgb, var(--term-text) 80%, transparent);
   }
 
   /* TerminalScreen.astro: dedicated session output log container (#session-log). */
@@ -392,12 +424,12 @@
 
   /* Runtime-generated: prompt prefix (rishi@rishi.sh:~$). */
   .SessionPrompt {
-    @apply text-[#a2c9ff]/75;
+    color: color-mix(in srgb, var(--term-accent) 75%, transparent);
   }
 
   /* Runtime-generated: user-entered command token. */
   .SessionCommandText {
-    @apply text-[#ffb3ad];
+    @apply text-[var(--term-error)];
   }
 
   /* Runtime-generated: full-width output frame for all command results. */
@@ -405,20 +437,20 @@
     width: 100%;
     margin-top: 0.55rem;
     padding: 0.72rem 0.8rem;
-    border: 1px solid rgba(223, 226, 235, 0.28);
-    background: rgba(24, 28, 34, 0.88);
+    border: 1px solid color-mix(in srgb, var(--term-text) 28%, transparent);
+    background: color-mix(in srgb, var(--term-surface) 88%, transparent);
     box-sizing: border-box;
   }
 
   /* Runtime-generated: output frame variant used for error responses. */
   .SessionOutputFrame--error {
-    border-color: rgba(255, 180, 171, 0.45);
+    border-color: color-mix(in srgb, var(--term-error) 45%, transparent);
     background: rgba(54, 24, 24, 0.6);
   }
 
   /* Runtime-generated: plain text output blocks (<pre class="SessionOutput">). */
   .SessionOutput {
-    @apply mt-2 text-[#dfe2eb] font-mono;
+    @apply mt-2 text-[var(--term-text)] font-mono;
     font-size: clamp(0.78rem, 1.4vw, 1rem);
     white-space: pre-wrap;
     margin: 0;
@@ -438,7 +470,7 @@
 
   /* Runtime-generated: rich HTML output root container. */
   .SessionOutputRich {
-    @apply mt-2 text-[#dfe2eb];
+    @apply mt-2 text-[var(--term-text)];
     font-size: clamp(0.78rem, 1.4vw, 1rem);
     white-space: normal;
     background: transparent;
@@ -464,7 +496,7 @@
   .SessionOutputRich h2,
   .SessionOutputRich h3,
   .SessionOutputRich h4 {
-    @apply text-[#a2c9ff] font-semibold;
+    @apply text-[var(--term-accent)] font-semibold;
     margin: 0.9rem 0 0.45rem;
     line-height: 1.25;
   }
@@ -486,41 +518,137 @@
     margin: 0.2rem 0;
   }
 
-  /* Local project detail, mirroring Bulletuin's section structure. */
-  .SessionOutputRich .ProjectDetailTitle {
-    margin: 0 0 0.35rem;
+  /* Local project detail: Bulletuin's card rules in terminal styling. */
+  .SessionOutputRich .ProjectDetail {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
   }
 
-  .SessionOutputRich .ProjectMeta {
-    margin: 0 0 0.6rem;
-    color: rgba(223, 226, 235, 0.65);
-    font-size: 0.92em;
+  /* Identity block: intro beside repo, tags and links. */
+  .SessionOutputRich .ProjectIdentity {
+    padding: 0.65rem 0.75rem;
+    border: 1px solid color-mix(in srgb, var(--term-text) 16%, transparent);
+    background: color-mix(in srgb, var(--term-surface) 35%, transparent);
   }
 
-  .SessionOutputRich .ProjectIntro {
-    margin: 0 0 0.8rem;
-    white-space: pre-line;
-  }
-
-  .SessionOutputRich .ProjectSection {
-    margin-top: 0.8rem;
-    padding-left: 0.6rem;
-    border-left: 1px solid rgba(223, 226, 235, 0.15);
-  }
-
-  .SessionOutputRich .ProjectSectionTitle {
-    margin: 0 0 0.35rem;
-    color: #a2c9ff;
+  .SessionOutputRich .ProjectIdentityTitle {
+    margin: 0 0 0.5rem;
+    padding-bottom: 0.3rem;
+    border-bottom: 1px dotted color-mix(in srgb, var(--term-text) 25%, transparent);
     font-size: 1em;
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
   }
 
-  .SessionOutputRich .ProjectSection ul,
-  .SessionOutputRich .ProjectSection ol {
-    margin: 0.25rem 0;
-    padding-left: 1.15rem;
+  .SessionOutputRich .ProjectIdentityBody {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  @container (min-width: 40rem) {
+    .SessionOutputRich .ProjectIdentityBody {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    }
+  }
+
+  .SessionOutputRich .ProjectIntro {
+    max-width: 60ch;
+    margin: 0;
+    white-space: pre-line;
+  }
+
+  /* Shared key/value metadata grid. */
+  .SessionOutputRich .ProjectMetaGrid {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.2rem 0.6rem;
+    align-items: baseline;
+    margin: 0;
+    font-size: 0.92em;
+  }
+
+  .SessionOutputRich .ProjectMetaRow {
+    display: contents;
+  }
+
+  .SessionOutputRich .ProjectMetaGrid dt {
+    color: var(--term-accent);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .SessionOutputRich .ProjectMetaGrid dd {
+    margin: 0;
+  }
+
+  /* Project tag chip. */
+  .SessionOutputRich .ProjectTag {
+    display: inline-block;
+    margin: 0 0.3rem 0.25rem 0;
+    padding: 0.05rem 0.35rem;
+    border: 1px solid color-mix(in srgb, var(--term-accent) 45%, transparent);
+    color: var(--term-accent);
+    font-size: 0.85em;
+    text-transform: uppercase;
+  }
+
+  /* Section cards: one column on narrow output, two at most. */
+  .SessionOutputRich .ProjectSectionGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  @container (min-width: 48rem) {
+    .SessionOutputRich .ProjectSectionGrid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .SessionOutputRich .ProjectCard {
+    container-type: inline-size;
+    min-width: 0;
+    padding: 0.55rem 0.65rem;
+    border: 1px solid color-mix(in srgb, var(--term-text) 16%, transparent);
+    background: color-mix(in srgb, var(--term-surface) 35%, transparent);
+  }
+
+  .SessionOutputRich .ProjectCard--span {
+    grid-column: 1 / -1;
+  }
+
+  .SessionOutputRich .ProjectCardTitle {
+    margin: 0 0 0.45rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 1px dotted color-mix(in srgb, var(--term-text) 25%, transparent);
+    color: var(--term-accent);
+    font-size: 0.95em;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .SessionOutputRich .ProjectCardBody {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  @container (min-width: 40rem) {
+    .SessionOutputRich .ProjectCardBody--twoColumn {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .SessionOutputRich .ProjectCardColumn {
+    min-width: 0;
+    max-width: 60ch;
+  }
+
+  .SessionOutputRich .ProjectCardColumn > :first-child {
+    margin-top: 0;
   }
 
   /* About block rendered by whoami, mirroring Bulletuin's intro. */
@@ -540,7 +668,7 @@
   .SessionOutputRich .SectionRule::after {
     content: "";
     flex: 1;
-    border-top: 1px dashed rgba(223, 226, 235, 0.3);
+    border-top: 1px dashed color-mix(in srgb, var(--term-text) 30%, transparent);
   }
 
   .SessionOutputRich .IntroText {
@@ -552,7 +680,7 @@
     width: 45%;
     margin: 0 0 0.6rem;
     border: 0;
-    border-top: 1px dashed rgba(223, 226, 235, 0.3);
+    border-top: 1px dashed color-mix(in srgb, var(--term-text) 30%, transparent);
   }
 
   .SessionOutputRich .IntroMeta {
@@ -568,26 +696,26 @@
   }
 
   .SessionOutputRich .IntroMeta dt {
-    color: #a2c9ff;
+    color: var(--term-accent);
     letter-spacing: 0.06em;
     text-transform: uppercase;
   }
 
   .SessionOutputRich .IntroMeta dd {
     margin: 0;
-    color: rgba(223, 226, 235, 0.85);
+    color: color-mix(in srgb, var(--term-text) 85%, transparent);
   }
 
   /* Rich-output code surfaces for inline and block code. */
   .SessionOutputRich pre,
   .SessionOutputRich code {
-    @apply font-mono text-[#dfe2eb];
-    background: rgba(223, 226, 235, 0.06);
+    @apply font-mono text-[var(--term-text)];
+    background: color-mix(in srgb, var(--term-text) 6%, transparent);
   }
 
   .SessionOutputRich pre {
     padding: 0.65rem 0.75rem;
-    border: 1px solid rgba(223, 226, 235, 0.15);
+    border: 1px solid color-mix(in srgb, var(--term-text) 15%, transparent);
     overflow-x: auto;
   }
 
@@ -597,7 +725,7 @@
 
   /* Rich-output media and links. */
   .SessionOutputRich a {
-    @apply text-[#58a6ff] underline;
+    @apply text-[var(--term-link)] underline;
   }
 
   .SessionOutputRich img {
@@ -620,9 +748,9 @@
   .SessionOutputRich .ContentPre {
     margin: 0;
     padding: 0.72rem 0.8rem;
-    border: 1px solid rgba(223, 226, 235, 0.28);
-    background: rgba(24, 28, 34, 0.88);
-    color: #dfe2eb;
+    border: 1px solid color-mix(in srgb, var(--term-text) 28%, transparent);
+    background: color-mix(in srgb, var(--term-surface) 88%, transparent);
+    color: var(--term-text);
     line-height: 1.4;
     white-space: pre-wrap;
   }
@@ -637,14 +765,14 @@
   /* Rich-output card surface inside authored sheet grids. */
   .SessionOutputRich .MarkdownCard {
     padding: 0.58rem 0.68rem;
-    border: 1px solid rgba(223, 226, 235, 0.28);
-    background: rgba(24, 28, 34, 0.88);
+    border: 1px solid color-mix(in srgb, var(--term-text) 28%, transparent);
+    background: color-mix(in srgb, var(--term-surface) 88%, transparent);
   }
 
   /* Rich-output card heading text in authored sheet cards. */
   .SessionOutputRich .MarkdownCardTitle {
     margin: 0 0 0.35rem;
-    color: #dfe2eb;
+    color: var(--term-text);
     font-weight: 600;
     line-height: 1.2;
   }
@@ -694,12 +822,12 @@
 
   /* Neofetch left-side ASCII logo pre block. */
   .SessionOutputRich .NeofetchLogo {
-    color: #dfe2eb;
+    color: var(--term-text);
   }
 
   /* Neofetch right-side system info pre block. */
   .SessionOutputRich .NeofetchInfo {
-    color: #dfe2eb;
+    color: var(--term-text);
     min-width: 0;
   }
 
@@ -727,13 +855,13 @@
 
   /* Whoami top title line (host identifier). */
   .SessionOutputRich .WhoamiNeoTitle {
-    color: #a2c9ff;
+    color: var(--term-accent);
     font-weight: 600;
   }
 
   /* Whoami horizontal separator line beneath title. */
   .SessionOutputRich .WhoamiNeoRule {
-    color: rgba(223, 226, 235, 0.46);
+    color: color-mix(in srgb, var(--term-text) 46%, transparent);
     letter-spacing: 0.02em;
   }
 
@@ -746,16 +874,16 @@
   }
 
   .SessionOutputRich .WhoamiNeoKey {
-    color: #58a6ff;
+    color: var(--term-link);
   }
 
   .SessionOutputRich .WhoamiNeoSep {
-    color: rgba(223, 226, 235, 0.5);
+    color: color-mix(in srgb, var(--term-text) 50%, transparent);
     text-align: center;
   }
 
   .SessionOutputRich .WhoamiNeoValue {
-    color: #dfe2eb;
+    color: var(--term-text);
     min-width: 0;
     overflow-wrap: anywhere;
   }
@@ -770,7 +898,7 @@
     aspect-ratio: 1 / 1;
     object-fit: cover;
     border-radius: 0;
-    border: 1px solid rgba(162, 201, 255, 0.28);
+    border: 1px solid color-mix(in srgb, var(--term-accent) 28%, transparent);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
     place-self: start center;
   }
@@ -785,14 +913,15 @@
 
   /* Shared error color for text and rich output error blocks. */
   .SessionOutput--error {
-    @apply text-[#ffb4ab];
+    @apply text-[var(--term-error)];
   }
 
   /* TerminalScreen.astro: fixed footer prompt container (<footer class="PromptBar">). */
   .PromptBar {
     @apply fixed bottom-0 left-0 w-full z-50;
     @apply flex items-center;
-    @apply bg-[#181c22] border-t border-[#dfe2eb]/10;
+    @apply bg-[var(--term-surface)] border-t ;
+    border-color: color-mix(in srgb, var(--term-text) 10%, transparent);
     @apply shadow-[0_-4px_12px_rgba(162,201,255,0.05)];
     min-height: var(--promptbar-height);
     padding-left: clamp(0.65rem, 2.8vw, 1.5rem);
@@ -806,14 +935,13 @@
 
   /* Session mode prompt shell variant (bounded, bordered, elevated). */
   .Boot--session .PromptBar {
-    @apply border border-[#dfe2eb]/10;
+    @apply border ;
+    border-color: color-mix(in srgb, var(--term-text) 10%, transparent);
     border-top-width: 1px;
     left: var(--shell-gutter);
     right: auto;
     width: calc(100% - (var(--shell-gutter) * 2));
-    border-radius: clamp(0.35rem, 1vw, 0.5rem) clamp(0.35rem, 1vw, 0.5rem) 0 0;
-    padding-left: 0;
-    padding-right: 0;
+    border-radius: 0;
   }
 
   .Boot--session .PromptBarInner {
@@ -851,7 +979,8 @@
   /* Ghost autocomplete preview text layer under input caret text. */
   .PromptAutocompletePreview {
     @apply absolute inset-y-0 left-0 flex items-center select-none;
-    @apply text-[#dfe2eb]/32 font-mono pointer-events-none;
+    @apply font-mono pointer-events-none;
+    color: color-mix(in srgb, var(--term-text) 32%, transparent);
     width: 100%;
     font-size: clamp(0.8rem, 1.45vw, 1rem);
     line-height: 1.45;
@@ -871,7 +1000,7 @@
 
   /* Hostname segment inside prompt prefix. */
   .PromptHost {
-    @apply text-[#58a6ff];
+    @apply text-[var(--term-link)];
     max-width: min(44vw, 14rem);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -879,39 +1008,39 @@
 
   /* Dim punctuation separators in prompt prefix. */
   .PromptDim {
-    @apply text-[#dfe2eb]/40;
+    color: color-mix(in srgb, var(--term-text) 40%, transparent);
   }
 
   /* Current working directory segment in prompt prefix. */
   .PromptCwd {
-    @apply text-[#a2c9ff];
+    @apply text-[var(--term-accent)];
   }
 
   /* Actual command input control (#prompt-input). */
   .PromptInput {
-    @apply bg-transparent outline-none border-0 text-[#dfe2eb] font-mono;
+    @apply bg-transparent outline-none border-0 text-[var(--term-text)] font-mono;
     flex: 1;
     font-size: clamp(0.8rem, 1.45vw, 1rem);
     min-width: 0;
     width: 100%;
-    caret-color: #a2c9ff;
+    caret-color: var(--term-accent);
     margin-left: 0;
     position: relative;
     z-index: 1;
   }
 
   .PromptInput::placeholder {
-    color: rgba(223, 226, 235, 0.55);
+    color: color-mix(in srgb, var(--term-text) 55%, transparent);
     opacity: 1;
   }
 
   .PromptInput::-webkit-input-placeholder {
-    color: rgba(223, 226, 235, 0.55);
+    color: color-mix(in srgb, var(--term-text) 55%, transparent);
     opacity: 1;
   }
 
   .PromptInput::-moz-placeholder {
-    color: rgba(223, 226, 235, 0.55);
+    color: color-mix(in srgb, var(--term-text) 55%, transparent);
     opacity: 1;
   }
 
@@ -1027,7 +1156,8 @@
       display: none;
     }
 
-    .PromptPrefix .PromptDim:first-of-type {
+    /* Hide the separator that only exists to follow the hidden host. */
+    .PromptHost + .PromptDim {
       display: none;
     }
   }

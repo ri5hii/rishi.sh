@@ -1,0 +1,36 @@
+name: ci
+
+on:
+  push:
+    branches: [main, content]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Overlay content branch
+        run: |
+          if git fetch origin content 2>/dev/null; then
+            git restore --source=origin/content --worktree src/content
+            echo "Overlaid origin/content"
+          else
+            echo "No content branch yet; using the committed content"
+          fi
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Check
+        run: bunx astro check
+
+      - name: Build
+        run: bun run build

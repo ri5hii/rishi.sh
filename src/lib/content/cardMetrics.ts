@@ -51,8 +51,8 @@ export const decideSpan = (
   wideBlock: boolean,
 ): boolean =>
   wideBlock ||
-  weight >= SPAN_MIN_WEIGHT ||
-  weight >= Math.max(1, median) * SPAN_MEDIAN_RATIO;
+  (weight >= SPAN_MIN_WEIGHT &&
+    weight >= Math.max(1, median) * SPAN_MEDIAN_RATIO);
 
 // Splits rendered HTML into top-level blocks so a card body can balance them.
 export const splitTopLevelBlocks = (html: string): string[] => {

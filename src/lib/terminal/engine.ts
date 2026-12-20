@@ -9,6 +9,8 @@ import { fetchContactHtml, resolveContactLink } from "./contact";
 const RESUME_URL = new URL("../../assets/resume.pdf", import.meta.url).href;
 import { renderHelpCommand, renderHelpIndex } from "./help";
 import { fetchProjectReadmeHtml, fetchProjectsIndexHtml } from "./projects";
+import { applyTheme, getActiveThemeId } from "../shared/theme";
+import { THEMES, isThemeId } from "../shared/themes";
 
 // Output formats supported by the terminal renderer.
 export type OutputMode = "text" | "html";
@@ -214,7 +216,7 @@ export const executeCommand = async (input: string): Promise<EngineResult> => {
   // Help command: global or per-command docs.
   if (command === "help") {
     const parsed = parseCommandArgs(command, args);
-    if ("error" in parsed) return parsed;
+    if (!("positionals" in parsed)) return parsed;
 
     if (!parsed.positionals.length) return { output: renderHelpIndex() };
 
@@ -228,17 +230,57 @@ export const executeCommand = async (input: string): Promise<EngineResult> => {
   // Clear command: resets session output history.
   if (command === "cls") {
     const parsed = parseCommandArgs(command, args);
-    if ("error" in parsed) return parsed;
+    if (!("positionals" in parsed)) return parsed;
     if (parsed.positionals.length) {
       return commandError(command, "This command does not accept arguments.");
     }
     return { output: "", clear: true };
   }
 
+  // Theme command: list palettes or apply one.
+  if (command === "theme") {
+    const parsed = parseCommandArgs(command, args);
+    if (!("positionals" in parsed)) return parsed;
+
+    if (parsed.positionals.length > 1) {
+      return commandError(command, "Expected at most one theme name.");
+    }
+
+    const requested = parsed.positionals[0];
+    if (!requested) {
+      const active = getActiveThemeId();
+      const items = THEMES.map((theme) =>
+        theme.id === active
+          ? `<li><strong>&gt; ${theme.id} &lt;</strong></li>`
+          : `<li>${theme.id}</li>`,
+      ).join("\n");
+
+      return {
+        outputMode: "html",
+        output: [
+          "<h2>Themes</h2>",
+          "<p>Apply one with <code>theme &lt;name&gt;</code>.</p>",
+          `<ul>${items}</ul>`,
+        ].join("\n"),
+      };
+    }
+
+    const themeId = requested.trim().toLowerCase();
+    if (!isThemeId(themeId)) {
+      return commandError(
+        command,
+        `Unknown theme: ${requested}. Try: ${THEMES.map((theme) => theme.id).join(", ")}.`,
+      );
+    }
+
+    applyTheme(themeId);
+    return { output: `Theme applied: ${themeId}` };
+  }
+
   // About command: renders GitHub profile README.
   if (command === "about") {
     const parsed = parseCommandArgs(command, args);
-    if ("error" in parsed) return parsed;
+    if (!("positionals" in parsed)) return parsed;
     if (parsed.positionals.length) {
       return commandError(command, "This command does not accept arguments.");
     }
@@ -258,7 +300,7 @@ export const executeCommand = async (input: string): Promise<EngineResult> => {
   // Projects command: list repositories or show a specific README.
   if (command === "projects") {
     const parsed = parseCommandArgs(command, args);
-    if ("error" in parsed) return parsed;
+    if (!("positionals" in parsed)) return parsed;
 
     const includeAll = parsed.flags.has("--all");
     if (parsed.positionals.length > 1) {
@@ -293,7 +335,7 @@ export const executeCommand = async (input: string): Promise<EngineResult> => {
   // Blog command: list posts or render a single post body.
   if (command === "blog") {
     const parsed = parseCommandArgs(command, args);
-    if ("error" in parsed) return parsed;
+    if (!("positionals" in parsed)) return parsed;
 
     if (parsed.positionals.length > 1) {
       return commandError(command, "Expected at most one post id/slug.");
@@ -324,7 +366,7 @@ export const executeCommand = async (input: string): Promise<EngineResult> => {
   // Whoami command: renders a neofetch-style identity card.
   if (command === "whoami") {
     const parsed = parseCommandArgs(command, args);
-    if ("error" in parsed) return parsed;
+    if (!("positionals" in parsed)) return parsed;
     if (parsed.positionals.length) {
       return commandError(command, "This command does not accept arguments.");
     }
@@ -343,7 +385,7 @@ export const executeCommand = async (input: string): Promise<EngineResult> => {
   // Neofetch command: full split layout or compact text mode.
   if (command === "neofetch") {
     const parsed = parseCommandArgs(command, args);
-    if ("error" in parsed) return parsed;
+    if (!("positionals" in parsed)) return parsed;
 
     if (parsed.positionals.length) {
       return commandError(command, "This command does not accept arguments.");
@@ -412,7 +454,7 @@ export const executeCommand = async (input: string): Promise<EngineResult> => {
   // Contact command: prints links or opens one destination directly.
   if (command === "contact") {
     const parsed = parseCommandArgs(command, args);
-    if ("error" in parsed) return parsed;
+    if (!("positionals" in parsed)) return parsed;
 
     if (parsed.positionals.length) {
       return commandError(command, "This command does not accept arguments.");
@@ -462,7 +504,7 @@ export const executeCommand = async (input: string): Promise<EngineResult> => {
   // Resume command: opens the public resume asset in a new tab.
   if (command === "resume") {
     const parsed = parseCommandArgs(command, args);
-    if ("error" in parsed) return parsed;
+    if (!("positionals" in parsed)) return parsed;
     if (parsed.positionals.length) {
       return commandError(command, "This command does not accept arguments.");
     }
