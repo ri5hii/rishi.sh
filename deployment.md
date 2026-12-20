@@ -2,6 +2,13 @@
 
 How rishi.sh builds and deploys, and how to replicate the setup in another Astro project.
 
+> **Production ships only through `deploy.yml`.** Vercel's Git integration must never
+> promote a build to the production domain: it runs no content overlay and none of the
+> workflow's checks. Its Ignored Build Step skips production and `content` builds, so
+> only pull request previews build there. If production ever shows empty content, the
+> domain is pointing at a Vercel Git deployment: fix the ignore step, then dispatch
+> `deploy` from `main` to re-alias the contentful build.
+
 ## Shape of the pipeline
 
 - The app is a static Astro build. `astro build` writes everything to `dist/`, and Vercel serves that output.
@@ -55,9 +62,15 @@ gh secret set VERCEL_PROJECT_ID
 
 A personal account has no team, but `VERCEL_ORG_ID` is still required: it is the account ID that owns the project.
 
-### 4. Turn off automatic production deploys
+### 4. Limit Vercel's Git integration to previews
 
-In the Vercel project settings, disable production auto-deploy (or restrict the Git integration to pull request previews). Otherwise Vercel and the workflow both deploy each push.
+Set the Ignored Build Step (Settings → Git) so only previews build:
+
+```bash
+if [ "$VERCEL_ENV" = "production" ] || [ "$VERCEL_GIT_COMMIT_REF" = "content" ]; then exit 0; else exit 1; fi
+```
+
+Exit 0 skips the build; anything else builds it. These variables require "Automatically expose System Environment Variables" (Settings → Environment Variables).
 
 ### 5. Create and protect the content branch
 
