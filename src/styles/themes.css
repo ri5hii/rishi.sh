@@ -2,15 +2,16 @@
   Shared theme palettes. Each mode maps these tokens to its own surfaces and
   consumes them through [data-theme] on the document root.
 */
+/* Acid Lime is the default palette. */
 :root {
-  --main-color: #cbe9d1;
-  --accent-color: #cbe9d1;
-  --bg-color: 9, 95, 92;
-  --selection: #56705a;
+  --main-color: #d4efbc;
+  --accent-color: #97e63c;
+  --bg-color: 8, 12, 5;
+  --selection: #1b2a10;
   --surface-opacity: 0.55;
 }
 
-/* Deepsea (default). */
+/* Deepsea. */
 :root[data-theme="deepsea"] {
   --main-color: #cbe9d1;
   --accent-color: #cbe9d1;

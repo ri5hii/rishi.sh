@@ -8,8 +8,8 @@ A dual-mode portfolio: an interactive terminal and a conventional "Bulletuin" in
 
 **rishi.sh** is my personal portfolio, built around two presentations of one identity:
 
-- **Terminal** (`/`, `/terminal`) — a command-driven session with persistent history.
-- **Bulletuin** (`/bulletuin/*`) — a multi-page, terminal-styled interface with tabs, cards and detail dialogs.
+- **Bulletuin** (`/`, `/bulletuin/*`) — the default multi-page, terminal-styled interface with tabs, cards and detail dialogs.
+- **Terminal** (`/terminal`) — a command-driven session with persistent history.
 
 Both modes read from `src/content/`, so projects, posts, links and bio text are edited once and appear everywhere.
 
@@ -31,7 +31,7 @@ A simulated shell inside a single page. Commands are parsed, executed and append
 
 Terminal-_inspired_, not a TUI: typography, ASCII art and animation do the work instead of a prompt.
 
-- Seven switchable color palettes, persisted in `localStorage`
+- Seven switchable color palettes (acid lime by default), persisted in `localStorage`
 - Viewport-locked shell: navbar, scrollable content, auto-hiding footer
 - Animated glyph-beam canvas backdrop
 - Project category tabs, card grid and native `<dialog>` detail overlays
