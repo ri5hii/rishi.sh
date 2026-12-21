@@ -1,4 +1,12 @@
 // Bulletuin footer telemetry: keeps the status readouts current.
+import { DEFAULT_THEME, THEMES } from "../shared/themes";
+
+// Resolves a theme id to its display label.
+const DEFAULT_THEME_LABEL =
+  THEMES.find((theme) => theme.id === DEFAULT_THEME)?.label ?? DEFAULT_THEME;
+
+const themeLabel = (id: string | undefined): string =>
+  THEMES.find((theme) => theme.id === id)?.label ?? DEFAULT_THEME_LABEL;
 
 // Updates the theme, viewport and clock segments of the footer.
 export function initFooterTelemetry(): void {
@@ -13,8 +21,7 @@ export function initFooterTelemetry(): void {
 
   const update = () => {
     if (themeNode) {
-      themeNode.textContent =
-        document.documentElement.dataset.bulletuinTheme ?? "deepsea";
+      themeNode.textContent = themeLabel(document.documentElement.dataset.theme);
     }
     if (viewportNode) {
       viewportNode.textContent = `${window.innerWidth}×${window.innerHeight}`;
@@ -29,4 +36,12 @@ export function initFooterTelemetry(): void {
   update();
   window.setInterval(update, 1000);
   window.addEventListener("resize", update, { passive: true });
+
+  // Repaint the theme name as soon as the picker or terminal changes it.
+  if (themeNode) {
+    new MutationObserver(update).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+  }
 }

@@ -9,7 +9,7 @@ interface Props {
 const { current = "home" } = Astro.props;
 
 const navItems = [
-  { key: "home", label: "Home", href: "/bulletuin" },
+  { key: "home", label: "Home", href: "/" },
   { key: "projects", label: "Projects", href: "/bulletuin/projects" },
   { key: "blog", label: "Blog", href: "/bulletuin/blog" },
   { key: "resources", label: "Resources", href: "/bulletuin/resources" },
@@ -41,7 +41,7 @@ const navItems = [
 
     <a
       class="Button Button--bulletuin"
-      href="/"
+      href="/terminal"
       aria-label="Switch to terminal mode"
     >
       <span class="material-symbols-outlined ButtonIndicator"

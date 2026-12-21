@@ -1,12 +1,16 @@
 ---
 // Bulletuin footer bar: build stamp and live telemetry readouts for the shell.
+import { DEFAULT_THEME, THEMES } from "../../lib/shared/themes";
+
 const buildStamp = `${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC`;
+const defaultThemeLabel =
+  THEMES.find((theme) => theme.id === DEFAULT_THEME)?.label ?? DEFAULT_THEME;
 ---
 
 <footer class="BulletuinFooterRow" aria-hidden="true">
   <div class="FooterStatus">
     <span class="FooterSegment FooterBuild">built {buildStamp}</span>
-    <span class="FooterSegment" data-footer-theme>deepsea</span>
+    <span class="FooterSegment" data-footer-theme>{defaultThemeLabel}</span>
     <span class="FooterSegment FooterViewport" data-footer-viewport></span>
     <time class="FooterSegment FooterClock" data-footer-clock></time>
   </div>

@@ -1,9 +1,11 @@
 ---
-// Root route: mounts the terminal boot experience in the shared layout shell.
-import BootScreen from "../components/terminal/BootScreen.astro";
-import Layout from "../layouts/Layout.astro";
+// Root route: Bulletuin is the default interface.
+import BulletuinHero from "../components/bulletuin/BulletuinHero.astro";
+import BulletuinIntro from "../components/bulletuin/BulletuinIntro.astro";
+import BulletuinLayout from "../layouts/BulletuinLayout.astro";
 ---
 
-<Layout>
-  <BootScreen />
-</Layout>
+<BulletuinLayout current="home" route="home" layout="stack">
+  <BulletuinHero />
+  <BulletuinIntro />
+</BulletuinLayout>

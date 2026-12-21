@@ -16,7 +16,7 @@ export const THEMES = [
 
 export type ThemeId = (typeof THEMES)[number]["id"];
 
-export const DEFAULT_THEME: ThemeId = "deepsea";
+export const DEFAULT_THEME: ThemeId = "acid-lime";
 
 // Narrows an arbitrary stored value to a known theme id.
 export function isThemeId(value: string | null | undefined): value is ThemeId {
